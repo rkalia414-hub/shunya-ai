@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn Noise into a Picture</title>
+<style>
+:root{color-scheme:light;--sand:#efe0c2;--paper:#f9f1df;--ink:#3b2616;--soft:#6d5037;--clay:#97421f;--line:#b99a6f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:18px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:820px;margin:auto;padding:36px 20px 48px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.1;margin:0 0 4px}
+h2{font-size:23px;line-height:1.2;margin:32px 0 6px}
+p{margin:0 0 12px}.by,.note{color:var(--soft)}.note{font-size:16px}
+button{font:inherit;min-height:44px;padding:6px 18px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:22px;cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.6;cursor:default}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.go{background:var(--clay);border-color:var(--clay);color:#fff}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+canvas{display:block;width:100%;aspect-ratio:1;border:1.5px solid var(--line);border-radius:6px;background:var(--paper)}
+#clean{max-width:320px}
+input[type=range]{display:block;width:100%;max-width:320px;height:44px;accent-color:var(--clay)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:660px}.two p{margin:0 0 4px}
+#say{min-height:3em;margin-top:12px}
+footer{margin-top:36px;padding-top:16px;border-top:1.5px solid var(--line)}
+@media(max-width:500px){.two{gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Turn Noise into a Picture</h1>
+<p class="by">Chapter 9 of <em>Shunya.AI</em> by Rajiv K. Kalia</p>
+
+<h2>Bury the picture</h2>
+<p class="note"><label for="noise">Vikram’s drawing is made of 700 grains of sand. Move the slider to add noise.</label></p>
+<canvas id="clean" width="640" height="640" role="img" aria-label="A drawing of a sun, a tree and a hill, made of grains of sand"></canvas>
+<input id="noise" type="range" min="0" max="100" value="0">
+<p class="note" id="amount" aria-live="polite">No noise</p>
+
+<h2>Bring back a picture</h2>
+<p class="note">Both models start from the same noise. Watch the red grain. Rings show where it landed before.</p>
+<div class="row" id="steps"><span class="note">Number of steps:</span></div>
+<div class="two">
+  <div><p class="note">Diffusion model</p><canvas id="diffusion" width="640" height="640" role="img" aria-label="Grains moved by the diffusion model"></canvas></div>
+  <div><p class="note">Flow model</p><canvas id="flow" width="640" height="640" role="img" aria-label="Grains moved by the flow model"></canvas></div>
+</div>
+<p id="say" aria-live="polite"></p>
+<div class="row">
+  <button id="run" class="go" type="button">Remove the noise</button>
+  <button id="back" type="button" disabled>Run the flow backward</button>
+  <button id="fresh" type="button">New noise</button>
+</div>
+
+<footer class="note">
+<p>At every step, both models guess the noise in each grain’s position and remove a little of it. The diffusion model also gives each grain a small random kick. The flow model doesn’t.</p>
+<p>A real model learns to guess the noise by training a neural network on many examples. This drawing is so simple that the page can work out the best guess directly, so there is no network here.</p>
+</footer>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let seed = 9;
+const fixed = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };      // the same drawing every time
+const bell = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+const SPREAD = .03, GRAINS = 700;
+
+// ---------- the drawing: points along the lines of a sun, a tree and a hill
+const spots = [];
+const line = (n, f) => { for (let i = 0; i < n; i++) spots.push(f((i + .5) / n)); };
+const round = (cx, cy, r, wave = 0) => u => { const t = 2 * Math.PI * u, q = r * (1 + wave * Math.sin(7 * t)); return [cx + 1.15 * q * Math.cos(t), cy + q * Math.sin(t)]; };
+line(75, round(-1.0, 1.05, .30));
+for (let k = 0; k < 8; k++) line(6, u => { const t = k * Math.PI / 4, q = .45 + .17 * u; return [-1 + 1.1 * q * Math.cos(t), 1.05 + q * Math.sin(t)]; });
+line(150, round(.62, .62, .56, .10));
+line(45, u => [.62 + .02 * Math.sin(5 * u), .02 - .72 * u]);
+line(130, u => { const x = -1.7 + 3.4 * u; return [x, -1.32 + .66 * Math.exp(-((x - .3) ** 2) / .9)]; });
+const K = spots.length, CX = Float64Array.from(spots, p => p[0]), CY = Float64Array.from(spots, p => p[1]);
+
+// ---------- the best guess: which clean position x0 and which noise e went into this grain?
+// noisy position = (1 - t) * clean position + t * noise
+function guess(x, y, t) {
+  const a = 1 - t, all = a * a * SPREAD * SPREAD + t * t;
+  let low = Infinity, sum = 0, mx = 0, my = 0;
+  for (let k = 0; k < K; k++) { const d = (x - a * CX[k]) ** 2 + (y - a * CY[k]) ** 2; if (d < low) low = d; }
+  for (let k = 0; k < K; k++) {
+    const d = (x - a * CX[k]) ** 2 + (y - a * CY[k]) ** 2 - low; if (d > 60 * all) continue;
+    const w = Math.exp(-d / (2 * all)); sum += w; mx += w * CX[k]; my += w * CY[k];
+  }
+  mx /= sum; my /= sum;
+  const rx = (x - a * mx) / all, ry = (y - a * my) / all, s = a * SPREAD * SPREAD;
+  return [mx + s * rx, my + s * ry, t * rx, t * ry];
+}
+const KICK = 6;
+function stepDiffusion(g, t, t2) {
+  const s = t2 * Math.min(.95, Math.sqrt(1 - Math.exp(-2 * KICK * (t - t2)))), rest = Math.sqrt(t2 * t2 - s * s);
+  return g.map(([x, y]) => { const [cx, cy, ex, ey] = guess(x, y, t); return [(1 - t2) * cx + rest * ex + s * bell(Math.random), (1 - t2) * cy + rest * ey + s * bell(Math.random)]; });
+}
+const flowMove = (x, y, t, dt) => { const [cx, cy, ex, ey] = guess(x, y, t); return [x - dt * (ex - cx), y - dt * (ey - cy)]; };       // velocity = noise - clean
+const stepFlow = (g, t, t2) => g.map(([x, y]) => flowMove(x, y, t, t - t2));
+// undo one flow step: find the position that the step would have brought here
+const undoFlow = (g, t2, t) => g.map(([x, y]) => {
+  let px = x, py = y;
+  for (let i = 0; i < 12; i++) { const [qx, qy] = flowMove(px, py, t, t - t2), ex = x - qx, ey = y - qy; px += .7 * ex; py += .7 * ey; if (ex * ex + ey * ey < 1e-10) break; }
+  return [px, py];
+});
+const times = n => Array.from({ length: n + 1 }, (_, i) => 1 - i / n);
+
+if (typeof window !== 'undefined' && window.TEST) Object.assign(window.TEST, { stepDiffusion, stepFlow, undoFlow, times, bell, spots });
+
+// ---------- drawing
+const PX = v => 320 + v * 165, PY = v => 320 - v * 165;
+function draw(c, g, trail, rings) {
+  const q = c.getContext('2d'); q.clearRect(0, 0, 640, 640);
+  q.fillStyle = '#3b2616'; q.globalAlpha = .75;
+  for (let i = rings ? 1 : 0; i < g.length; i++) { q.beginPath(); q.arc(PX(g[i][0]), PY(g[i][1]), 4, 0, 7); q.fill(); }
+  q.globalAlpha = 1;
+  if (!rings) return;
+  q.strokeStyle = '#97421f'; q.lineWidth = 3; q.globalAlpha = .55; q.beginPath(); trail.forEach(([x, y], i) => i ? q.lineTo(PX(x), PY(y)) : q.moveTo(PX(x), PY(y))); q.stroke();
+  q.globalAlpha = 1; q.lineWidth = 4;
+  for (const [x, y] of rings) { q.beginPath(); q.arc(PX(x), PY(y), 15, 0, 7); q.stroke(); }
+  q.fillStyle = '#c9421a'; q.strokeStyle = '#f9f1df'; q.beginPath(); q.arc(PX(g[0][0]), PY(g[0][1]), 11, 0, 7); q.fill(); q.stroke();
+}
+const drawing = Array.from({ length: GRAINS }, (_, i) => { const p = spots[i % K]; return [p[0] + SPREAD * bell(fixed), p[1] + SPREAD * bell(fixed)]; });
+const dust = drawing.map(() => [bell(fixed), bell(fixed)]);
+function bury() {
+  const t = $('noise').value / 100;
+  draw($('clean'), drawing.map(([x, y], i) => [(1 - t) * x + t * dust[i][0], (1 - t) * y + t * dust[i][1]]));
+  $('amount').textContent = t === 0 ? 'No noise' : t === 1 ? 'Only noise' : Math.round(100 * t) + '% noise';
+}
+$('noise').oninput = bury;
+
+// ---------- the two models
+let start, d, f, trailD, trailF, ringsD, ringsF, n = 100, timer = 0, ran = 0;
+const show = () => { draw($('diffusion'), d, trailD, ringsD); draw($('flow'), f, trailF, ringsF); };
+const reset = () => { d = f = start; trailD = [start[0]]; trailF = [start[0]]; };
+function newNoise(say = true) {
+  clearTimeout(timer); start = Array.from({ length: GRAINS }, () => [bell(Math.random), bell(Math.random)]);
+  start[0] = [-.9 + 1.8 * Math.random(), -.9 + 1.8 * Math.random()];                         // keep the red grain in view
+  ringsD = []; ringsF = []; reset(); busy(false); $('back').disabled = true; show();
+  if (say) $('say').textContent = 'Only noise. Both models have the same grains in the same places.';
+}
+const busy = on => { for (const id of ['run', 'fresh']) $(id).disabled = on; for (const b of $('steps').querySelectorAll('button')) b.disabled = on; if (on) $('back').disabled = true; };
+$('run').onclick = () => {
+  if (trailD.length > 1 && ran) { ringsD.push(d[0]); ringsF.push(ran === 2 ? trailF.landed : f[0]); }
+  reset(); busy(true); show(); $('say').textContent = 'Removing the noise…';
+  const T = times(n); let i = 0;
+  const tick = () => {
+    d = stepDiffusion(d, T[i], T[i + 1]); f = stepFlow(f, T[i], T[i + 1]); trailD.push(d[0]); trailF.push(f[0]); show();
+    if (++i < n) { timer = setTimeout(tick, n > 20 ? 20 : 250); return; }
+    ran = 1; busy(false); $('back').disabled = n === 1;                                       // one step can't be undone
+    $('say').textContent = n === 1 ? 'One step is too few. Every grain goes to the average of all the possible places, and there is no picture.' :
+      ringsD.length ? 'Compare the red grain with its rings. The diffusion model puts it somewhere new. The flow model puts it in the same place.' : 'Two pictures from the same noise. Click Remove the noise again, and watch the red grain.';
+  };
+  timer = setTimeout(tick, 400);
+};
+$('back').onclick = () => {
+  busy(true); $('say').textContent = 'Running the flow backward…';
+  const T = times(n), landed = f[0]; let i = n; trailF = [landed]; trailF.landed = landed;
+  const tick = () => {
+    f = undoFlow(f, T[i], T[i - 1]); trailF.push(f[0]); show();
+    if (--i) { timer = setTimeout(tick, n > 20 ? 20 : 250); return; }
+    ran = 2; busy(false);
+    const off = f.filter((p, k) => Math.hypot(p[0] - start[k][0], p[1] - start[k][1]) > .05).length;
+    $('say').textContent = off === 0 ? 'Every grain is back where it started.' : `${GRAINS - off} of the ${GRAINS} grains are back where they started.`;
+  };
+  timer = setTimeout(tick, 200);
+};
+$('fresh').onclick = () => { ran = 0; newNoise(); };
+for (const k of [1, 5, 20, 100]) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.setAttribute('aria-pressed', k === n);
+  b.setAttribute('aria-label', k + (k === 1 ? ' step' : ' steps'));
+  b.onclick = () => { n = k; ran = 0; ringsD = []; ringsF = []; reset(); $('back').disabled = true; show(); for (const o of $('steps').querySelectorAll('button')) o.setAttribute('aria-pressed', o === b); $('say').textContent = 'Back to the same noise.'; };
+  $('steps').append(b);
+}
+bury(); newNoise();
+}
+</script>
+</body>
+</html>
