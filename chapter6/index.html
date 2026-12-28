@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide a Filter over a Picture</title>
+<style>
+:root{color-scheme:light;--sand:#efe0c2;--paper:#f9f1df;--ink:#3b2616;--soft:#6d5037;--clay:#97421f;--line:#b99a6f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:18px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:820px;margin:auto;padding:36px 20px 48px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.1;margin:0 0 4px}
+h2{font-size:23px;line-height:1.2;margin:32px 0 6px}
+p{margin:0 0 12px}.by,.note{color:var(--soft)}.note{font-size:16px}
+button{font:inherit;min-height:44px;padding:6px 18px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:22px;cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.6;cursor:default}
+#go{background:var(--clay);border-color:var(--clay);color:#fff;font-size:20px;padding:8px 26px}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+canvas{display:block;width:100%;aspect-ratio:1;border:1.5px solid var(--line);border-radius:6px;background:var(--paper)}
+#pic{border:2px solid var(--ink);touch-action:none;cursor:crosshair}#conv{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.choose{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:10px 0 18px}.choose .row{margin:0}
+#kernel{display:grid;grid-template-columns:52px 52px;gap:4px}
+#kernel button{height:52px;padding:0;border-radius:6px;font-weight:bold}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;max-width:600px;margin-top:18px}
+.steps p{margin:0 0 4px}.steps b{color:var(--ink)}
+#sum{min-height:1.5em;margin:16px 0 0;font-size:20px}
+footer{margin-top:28px;padding-top:16px;border-top:1.5px solid var(--line)}
+@media(max-width:500px){.steps{gap:16px 12px}.steps p{line-height:1.3;min-height:2.6em}#sum{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Slide a Filter over a Picture</h1>
+<p class="by">Chapter 6 of <em>Shunya.AI</em> by Rajiv K. Kalia</p>
+
+<h2>Choose a picture</h2>
+<div class="row" id="pictures"></div>
+
+<h2>Choose a filter</h2>
+<p class="note">Choose one of these, or click its numbers to make your own.</p>
+<div class="choose">
+  <div id="kernel"></div>
+  <div class="row" id="presets"></div>
+</div>
+<button id="go" type="button">Slide the filter</button>
+<p id="sum"></p>
+
+<div class="steps">
+  <div><p class="note"><b>The picture.</b> You can draw on it.</p><canvas id="pic" width="340" height="340" aria-label="The picture: a grid of pixels that you can draw on"></canvas></div>
+  <div><p class="note"><b>1. Convolution.</b> Red is negative.</p><canvas id="conv" width="340" height="340" role="img" aria-label="The output of the convolution"></canvas></div>
+  <div><p class="note"><b>2. ReLU.</b> Negatives become 0.</p><canvas id="relu" width="340" height="340" role="img" aria-label="The output after ReLU"></canvas></div>
+  <div><p class="note"><b>3. Pooling.</b> The strongest stay.</p><canvas id="pool" width="340" height="340" role="img" aria-label="The output after max pooling"></canvas></div>
+</div>
+
+<footer class="note">
+<p>A dark pixel is 1, and a light pixel is 0. The picture has 17 × 17 pixels. The convolution gives 16 × 16, and pooling gives 8 × 8. Click a square of the convolution to see how it was computed.</p>
+<p>These three steps make one convolutional layer with one filter. A real CNN has many filters and many layers, and it learns the numbers in its filters by training.</p>
+</footer>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const N = 17, M = N - 1;
+const three = `
+.................
+....#######......
+...#########.....
+...##.....###....
+...........##....
+...........##....
+..........###....
+......######.....
+......######.....
+..........###....
+...........##....
+...........##....
+...........##....
+...##.....###....
+...#########.....
+....#######......
+.................`;
+const house = `
+........#........
+.......###.......
+......#####......
+.....#######.....
+....#########....
+...###########...
+..#############..
+.###############.
+...###########...
+...##.......##...
+...##.......##...
+...##..###..##...
+...##..###..##...
+...##..###..##...
+...##..###..##...
+...##..###..##...
+.................`;
+const load = s => [...s.replace(/\s/g, '')].map(c => c === '#' ? 1 : 0);
+const PICTURES = [['Number 3', load(three)], ['House', load(house)], ['Clear', Array(N * N).fill(0)]];
+const FILTERS = [['Left edges', [-1, 1, -1, 1]], ['Top edges', [-1, -1, 1, 1]], ['Vikram’s filter', [0, 1, 1, 0]]];
+let x = PICTURES[0][1].slice(), k = FILTERS[0][1].slice(), at = 0, shown = 0, timer = 0;
+
+const patch = i => { const p = Math.floor(i / M) * N + i % M; return [x[p], x[p + 1], x[p + N], x[p + N + 1]]; };
+const convolve = i => patch(i).reduce((t, v, j) => t + v * k[j], 0);
+const show = v => String(v).replace('-', '−');
+
+function grid(id, n, value, live) {        // dark is positive, red is negative
+  const g = $(id).getContext('2d'), s = 340 / n, most = Math.max(1, ...[0, 1].map(b => k.filter(v => b ? v > 0 : v < 0).reduce((t, v) => t + Math.abs(v), 0)));
+  g.fillStyle = '#e3d0aa'; g.fillRect(0, 0, 340, 340);
+  for (let i = 0; i < n * n; i++) {
+    if (live && !live(i)) continue;
+    const v = value(i), p = id === 'pic' ? v : Math.abs(v) / most, m = (a, b) => Math.round(a + (b - a) * p);
+    g.fillStyle = v < 0 ? `rgb(${m(249, 185)},${m(241, 68)},${m(223, 40)})` : `rgb(${m(249, 59)},${m(241, 38)},${m(223, 22)})`;
+    g.fillRect(i % n * s + .5, Math.floor(i / n) * s + .5, s - 1, s - 1);
+  }
+}
+function frame(id, n, cell, size) {
+  const g = $(id).getContext('2d'), s = 340 / n;
+  g.lineWidth = 4; g.strokeStyle = '#e0951c'; g.strokeRect(cell % n * s, Math.floor(cell / n) * s, size * s, size * s);
+}
+function paint() {
+  const done = shown >= M * M, relu = i => Math.max(0, convolve(i));
+  grid('pic', N, i => x[i]); grid('conv', M, convolve, i => i < shown);
+  grid('relu', M, relu, () => done);
+  grid('pool', M / 2, i => { const q = Math.floor(i / 8) * 2 * M + i % 8 * 2; return Math.max(relu(q), relu(q + 1), relu(q + M), relu(q + M + 1)); }, () => done);
+  frame('pic', N, Math.floor(at / M) * N + at % M, 2); if (at < shown) frame('conv', M, at, 1);
+  const p = patch(at), bracket = v => show(v);
+  $('sum').textContent = shown ? p.map((v, j) => `(${v} × ${bracket(k[j])})`).join(' + ') + ' = ' + show(convolve(at)) : '';
+  [...$('kernel').children].forEach((b, j) => { b.textContent = show(k[j]); b.setAttribute('aria-label', 'Filter number ' + (j + 1) + ': ' + show(k[j])); });
+  [...$('presets').children].forEach((b, j) => b.setAttribute('aria-pressed', FILTERS[j][1].every((v, q) => v === k[q])));
+}
+function strongest() { let b = 0; for (let i = 1; i < M * M; i++) if (convolve(i) > convolve(b)) b = i; return b; }
+function finish() { clearTimeout(timer); shown = M * M; at = strongest(); $('go').disabled = false; paint(); }
+
+$('kernel').innerHTML = '<button type="button"></button>'.repeat(4);
+[...$('kernel').children].forEach((b, j) => b.onclick = () => { k[j] = k[j] === 1 ? -1 : k[j] + 1; finish(); });
+const list = (id, items, act) => { $(id).innerHTML = items.map(i => `<button type="button">${i[0]}</button>`).join(''); [...$(id).children].forEach((b, j) => b.onclick = () => { act(items[j][1].slice()); finish(); }); };
+list('presets', FILTERS, v => k = v);
+list('pictures', PICTURES, v => x = v);
+
+$('go').onclick = () => {
+  clearTimeout(timer); $('go').disabled = true; shown = 0;
+  const tick = () => {
+    at = shown; shown++; paint();
+    if (shown === M * M) { timer = setTimeout(finish, 500); return; }
+    timer = setTimeout(tick, shown < 4 ? 700 : shown < 33 ? 110 : 22);        // slowly at first, so the sums can be followed
+  };
+  tick();
+};
+
+const spot = (e, id, n) => { const b = $(id).getBoundingClientRect(), c = Math.floor((e.clientX - b.left) / b.width * n), r = Math.floor((e.clientY - b.top) / b.height * n); return c < 0 || r < 0 || c >= n || r >= n ? -1 : r * n + c; };
+let pen = null, last = -1;
+function dab(i) {                          // the pen is two pixels wide
+  if (i < 0 || i === last) return;
+  last = i;
+  for (const [r, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) if (i % N + c < N && Math.floor(i / N) + r < N) x[i + r * N + c] = pen;
+  finish();
+}
+$('pic').addEventListener('pointerdown', e => { if (e.button > 0) return; const i = spot(e, 'pic', N); if (i < 0) return; e.preventDefault(); $('pic').setPointerCapture(e.pointerId); pen = 1 - x[i]; last = -1; dab(i); });
+$('pic').addEventListener('pointermove', e => { if (pen !== null) dab(spot(e, 'pic', N)); });
+for (const n of ['pointerup', 'pointercancel']) $('pic').addEventListener(n, () => pen = null);
+$('conv').addEventListener('click', e => { const i = spot(e, 'conv', M); if (i >= 0 && shown >= M * M) { at = i; paint(); } });
+finish();
+}
+</script>
+</body>
+</html>
