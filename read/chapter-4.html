@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4: Hopfield Networks and Associative Memory | Shunya.AI</title>
+<meta name="description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises.">
+<meta property="og:title" content="Chapter 4: Hopfield Networks and Associative Memory | Shunya.AI"><meta property="og:description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises."><meta property="og:type" content="book"><meta property="og:image" content="https://rkalia414-hub.github.io/shunya-ai/art/chapter-4-small.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e98f45'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fbeecb' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page">
+<header><a class="logo" href="../index.html">Shunya.AI</a><details id="menu"><summary>Contents</summary><nav aria-label="Contents"><ol><li><a href="../read/preface.html">Preface</a></li><li><a href="../read/nomenclature.html">Nomenclature</a></li><li><a href="../read/opening-lecture.html">The Opening Lecture</a></li><li><a href="../read/overture.html">Overture: King Vikram and the Holy Man</a></li><li><a href="../read/prelude.html">Prelude: King Vikram Meets Sisyphus</a></li><li><a href="../read/chapter-1.html">Chapter 1: History of AI</a></li><li><a href="../read/chapter-2.html">Chapter 2: Perceptron</a></li><li><a href="../read/chapter-3.html">Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</a></li><li><a href="../read/chapter-4.html">Chapter 4: Hopfield Networks and Associative Memory</a></li><li><a href="../read/chapter-5.html">Chapter 5: Boltzmann Machines</a></li><li><a href="../read/chapter-6.html">Chapter 6: CNN and YOLO</a></li><li><a href="../read/chapter-7.html">Chapter 7: RNN and LSTM</a></li><li><a href="../read/chapter-8.html">Chapter 8: Transformers</a></li><li><a href="../read/chapter-9.html">Chapter 9: Diffusion Models</a></li><li><a href="../read/chapter-10.html">Chapter 10: Shunya</a></li><li><a href="../read/closing-lecture.html">The Closing Lecture</a></li><li><a href="../read/good-reads.html">Good Reads</a></li><li><a href="../read/index.html">Index</a></li></ol></nav></details></header>
+<div class="hero"><img class="art" src="../art/chapter-4.jpg" width="2400" height="1140" style="object-position:30% 50%" alt="Hills at night. The rock has rolled into a deep valley while Sisyphus looks on, under seven stars, one of them dim."></div><main class="prose "><h1><span>Chapter 4: </span>Hopfield Networks and Associative Memory</h1><section id="chapter-4-hopfield-networks-and-associative-memory" class="level1">
+
+<p>High winds were blowing in their faces when Vikram and Sisyphus started their trek up the mountain. The headwind made it hard for Sisyphus to push the rock, but he managed to push it to the summit. The rock went down fast with the tailwind.</p>
+<p>The tree was shaking violently, making it hard for Baital to hang on. He wasted no time in getting onto Vikram’s back and firing off his question, “What’s a Hopfield network?”</p>
+<p id="ix332">“A Hopfield network is a neural network of interconnected neurons. The network stores memories and recalls them from partial clues,” replied Vikram.</p>
+<p>Baital patted him on the head and zigzagged back to his tree.</p>
+<p>The storm had passed by the time Vikram and Sisyphus reached the base of the mountain.</p>
+<p>“Baital’s questions are getting stranger every day,” murmured Sisyphus.</p>
+<p>“They sure are,” replied Vikram.</p>
+<p>“What did he ask you today? Hopfield network, if I heard him right. I remember you mentioned Hopfield’s name a few days ago.”</p>
+<p>“Yes, I did. He designed a simple neural network to store memories.”</p>
+<p>“You mean memories like the ones we have?”</p>
+<p>“In a way, yes. His neural network mimics that.”</p>
+<p>“Interesting. Tell me more. All I have now are memories. Sometimes I forget things, but a word or two can bring back a forgotten memory.”</p>
+<p id="ix342">“That’s associative memory. A familiar smell, sight, or sound can do the same. A great writer named Proust wrote that a madeleine dipped in tea brought back his childhood memories.”</p>
+<p>“Tell me about the Hopfield network. Is it different from the FNN?”</p>
+<p id="ix344">“Yes, it’s different. Unlike an FNN, a Hopfield network has no layers.”</p>
+<p>“What does it have?”</p>
+<p id="ix346">“Neurons, which I mentioned in the context of the perceptron. Each neuron can be in one of two states, on or off, designated by +1 or -1, and is connected to all the other neurons. The state, or activity, of a neuron is denoted by the Greek letter σ, so σ = +1 or -1.”</p>
+<p>“Draw a picture of a Hopfield network.”</p>
+<figure><img src="../figures/file5.jpg" width="1500" height="1323" loading="lazy" alt="Drawing in sand of a Hopfield network: a grid of 30 neurons, five dark squares that are on (+1) and the rest light squares that are off (-1). Double arrows mark the weights between neurons 1 and 3, 1 and 6, and 5 and 7." /></figure>
+<p>“Okay, here it is. In this diagram, w<sub>13</sub>, the weight corresponding to the first and third neurons, equals the product of their activities: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>13</mn></msub><mo>=</mo><mspace width="0.222em"></mspace><msub><mi>σ</mi><mn>1</mn></msub><mo>×</mo><mspace width="0.222em"></mspace><msub><mi>σ</mi><mn>3</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">w_{13} = \ \sigma_{1} \times \ \sigma_{3}.</annotation></semantics></math> The weights are symmetric, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>13</mn></msub><mo>=</mo><mspace width="0.222em"></mspace><msub><mi>w</mi><mn>31</mn></msub></mrow><annotation encoding="application/x-tex">w_{13} = \ w_{31}</annotation></semantics></math> and no neuron is connected to itself.”</p>
+<p>“Are the memories stored in the neurons?”</p>
+<p id="ix351">“No, memories or patterns are stored in the weights. For a single memory, each weight is +1 or -1. Multiple memories are stored by adding up the weights of the individual memories. So, the takeaway is that neurons that agree get a positive connection, and those that disagree get a negative one. This is called Hebb’s rule, after the neuroscientist Donald Hebb. He proposed that if a neuron repeatedly helps fire another neuron, the connection between them becomes stronger.”</p>
+<p>“How does the network recall a memory?”</p>
+<p id="ix353">“By using a simple update rule: a neuron collects the activities of all the other neurons, multiplies each activity by the weight connecting the two neurons, and adds them up. If the result is positive, the activity of the neuron becomes +1; if it’s negative, it becomes -1.”</p>
+<p>“Does this update rule bear any resemblance to the rules you described in the case of an FNN?”</p>
+<p id="ix355">“Yes, it does. An FNN minimizes the loss function by adjusting its weights and biases. Hopfield showed that the analog of the loss function is a quantity called energy<strong>,</strong> and memories are stored in the valleys of the energy landscape. Unlike in an FNN, the weights remain fixed in a Hopfield network. The update rule tweaks the activities of the neurons to lower the energy. If you start with part of a pattern, the update rule keeps lowering the energy and usually finds a stored memory in a nearby valley.”</p>
+<figure><img src="../figures/file6.jpg" width="1500" height="843" loading="lazy" alt="Drawing in sand of an energy landscape: a rock released at a partial clue rolls down into a deep valley, a stored memory. A shallow valley is a spurious memory." /></figure>
+<p><strong>Energy landscape of memories</strong></p>
+<p>It was getting dark, and the clear sky was full of stars after the storm.</p>
+<p id="ix359">“Vikram, I often have dreams linked to memories of Corinth and my wife<strong>,</strong> Merope.”</p>
+<p>“Where’s Merope now?” asked Vikram.</p>
+<p id="ix361">“Do you see those seven stars? Merope is one of them, the dim one, and the others are her sisters, the daughters of Atlas and Pleione. The gods punished Merope and made her a dim star for marrying me, a mortal, instead of a god.”</p>
+<p>“That’s a beautiful cluster of stars.”</p>
+<p id="ix363">“Vikram, I’ve a question for you<strong>,</strong> about dreams and memories. Why do we have strange dreams? A few nights ago, I dreamt that Baital jumped off the tree, ran down the mountain<strong>,</strong> and disappeared. That’s weird.”</p>
+<p id="ix364">“That’s a good question<strong>,</strong> and in a way<strong>,</strong> it’s connected to the next extension of the Hopfield network. There was a great scientist named Francis Crick. He and James Watson won a Nobel Prize for discovering the structure of DNA. Crick and his colleague<strong>,</strong> Graeme Mitchison, postulated that we dream to rid ourselves of spurious memories and make room for new ones. So, according to them, your Baital dream was a spurious memory.”</p>
+<p>“What does this have to do with the Hopfield network?”</p>
+<p id="ix366">“Hopfield and his colleagues knew right away how to incorporate Crick and Mitchison’s idea into the Hopfield network. Remember Hebb’s rule about learning? They added a small unlearning term to the energy and, voilà, many shallow, spurious valleys in the energy landscape collapsed, leaving behind fewer, deeper valleys<strong>:</strong> the network’s true memories.”</p>
+<p id="ix367">“Vikram, so the brain runs its own ‘unlearning’ algorithm every single night. That’s weird.”</p>
+</section></main><section class="appendix"><div class="prose"><section id="chapter-4-appendix-hopfield-network" class="level1">
+<h2>Chapter 4 Appendix: Hopfield Network</h2>
+<h3>Key Concepts</h3>
+<p id="ix832"><strong>Associative memory:</strong> a partial clue brings back the whole memory.</p>
+<p id="ix833"><strong>Neuron:</strong> it is either on (+1) or off (−1), and it is connected to all the other neurons.</p>
+<p><strong>Weights:</strong> where the memories are stored. They stay fixed while the network remembers.</p>
+<p id="ix835"><strong>Energy:</strong> a number that goes down as the network remembers. Memories lie in its valleys.</p>
+<p id="ix836"><strong>Spurious memory:</strong> a valley that holds something the network never learned.</p>
+<h3>Key Formulas</h3>
+<p id="ix838"><strong>1. Hebb’s rule.</strong> The weight between two neurons is the product of their activities. For neurons 1 and 3:</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>13</mn></msub><mo>=</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>×</mo><msub><mi>σ</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">w_{13} = \sigma_{1} \times \sigma_{3}</annotation></semantics></math></p>
+<p>Neurons that agree get +1, and neurons that disagree get −1. To store several memories, add up their weights.</p>
+<p id="ix841"><strong>2. The update rule.</strong> To update neuron 1, multiply the activity of every other neuron by its weight, and add the products.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">total</mtext><mo>=</mo><msub><mi>w</mi><mn>12</mn></msub><msub><mi>σ</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>13</mn></msub><msub><mi>σ</mi><mn>3</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>w</mi><mrow><mn>1</mn><mi>n</mi></mrow></msub><msub><mi>σ</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\text{total} = w_{12}\sigma_{2} + w_{13}\sigma_{3} + \ldots + w_{1n}\sigma_{n}</annotation></semantics></math></p>
+<p>If the total is positive, neuron 1 becomes +1. If it is negative, neuron 1 becomes −1. The other neurons follow the same rule.</p>
+<p id="ix844"><strong>3. Energy.</strong> Add up one term for every pair of neurons, and put a minus sign in front.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>12</mn></msub><msub><mi>σ</mi><mn>1</mn></msub><msub><mi>σ</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>13</mn></msub><msub><mi>σ</mi><mn>1</mn></msub><msub><mi>σ</mi><mn>3</mn></msub><mo>+</mo><mi>…</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">E = - \left( w_{12}\sigma_{1}\sigma_{2} + w_{13}\sigma_{1}\sigma_{3} + \ldots \right)</annotation></semantics></math></p>
+<p>Each time a neuron changes its state, the energy goes down.</p>
+<h3>Exercise: Bring Back a Memory</h3>
+<p>This exercise is a web page. There is nothing to install and no code to write. Go to:</p>
+<p><a class="btn" href="../chapter4/index.html">Open the exercise</a></p>
+<p>1. Choose a picture, and spoil it with Smudge or Keep half. You can also click its squares.</p>
+<p>2. Click Remember. The network looks for the memory nearest to your clue.</p>
+<p>Here a smudged picture brings back the teacup:</p>
+<figure><img src="../figures/file22.jpg" width="1500" height="1393" loading="lazy" alt="The web page: on the left, a smudged picture of a teacup, and on the right, the clean teacup the network remembers." /></figure>
+<h3>Questions</h3>
+<p>1. Choose a picture and click Keep half. Does half a picture bring back the whole?</p>
+<p>2. Smudge a picture once, then two or three times. When does the network stop finding it?</p>
+<p>3. Watch the energy as the network remembers. Does it ever go up?</p>
+<p>4. Click Clear, then Remember. Is the answer one of the three pictures? Compare its energy with theirs.</p>
+<h3>Further Reading</h3>
+<p id="ix860">David W. Tank and John J. Hopfield, “Collective Computation in Neuronlike Circuits,” <em>Scientific American</em>, December 1987. Hopfield and a colleague explain these networks to general readers.</p>
+</section></div></section><nav class="turn" aria-label="Previous and next"><a class="previous" href="chapter-3.html"><img class="art" src="../art/chapter-3-small.jpg" width="2400" height="1140" style="object-position:40% 50%" alt="" loading="lazy"><span>Previous</span><strong>Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</strong></a><a class="next" href="chapter-5.html"><img class="art" src="../art/chapter-5-small.jpg" width="2400" height="1140" style="object-position:55% 50%" alt="" loading="lazy"><span>Next</span><strong>Chapter 5: Boltzmann Machines</strong></a></nav>
+<footer><p><strong>Shunya.AI: King Vikram and Sisyphus</strong><br>© 2026 Rajiv K. Kalia</p><p><a href="../read/good-reads.html">Good Reads</a> <a href="../read/index.html">Index</a> <a href="../index.html#download">Download</a></p></footer>
+<script>{const m=document.getElementById('menu');document.addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('nav a'))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')m.open=false})}</script>
+</body>
+</html>

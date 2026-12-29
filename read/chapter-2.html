@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2: Perceptron | Shunya.AI</title>
+<meta name="description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises.">
+<meta property="og:title" content="Chapter 2: Perceptron | Shunya.AI"><meta property="og:description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises."><meta property="og:type" content="book"><meta property="og:image" content="https://rkalia414-hub.github.io/shunya-ai/art/chapter-2-small.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e98f45'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fbeecb' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page">
+<header><a class="logo" href="../index.html">Shunya.AI</a><details id="menu"><summary>Contents</summary><nav aria-label="Contents"><ol><li><a href="../read/preface.html">Preface</a></li><li><a href="../read/nomenclature.html">Nomenclature</a></li><li><a href="../read/opening-lecture.html">The Opening Lecture</a></li><li><a href="../read/overture.html">Overture: King Vikram and the Holy Man</a></li><li><a href="../read/prelude.html">Prelude: King Vikram Meets Sisyphus</a></li><li><a href="../read/chapter-1.html">Chapter 1: History of AI</a></li><li><a href="../read/chapter-2.html">Chapter 2: Perceptron</a></li><li><a href="../read/chapter-3.html">Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</a></li><li><a href="../read/chapter-4.html">Chapter 4: Hopfield Networks and Associative Memory</a></li><li><a href="../read/chapter-5.html">Chapter 5: Boltzmann Machines</a></li><li><a href="../read/chapter-6.html">Chapter 6: CNN and YOLO</a></li><li><a href="../read/chapter-7.html">Chapter 7: RNN and LSTM</a></li><li><a href="../read/chapter-8.html">Chapter 8: Transformers</a></li><li><a href="../read/chapter-9.html">Chapter 9: Diffusion Models</a></li><li><a href="../read/chapter-10.html">Chapter 10: Shunya</a></li><li><a href="../read/closing-lecture.html">The Closing Lecture</a></li><li><a href="../read/good-reads.html">Good Reads</a></li><li><a href="../read/index.html">Index</a></li></ol></nav></details></header>
+<div class="hero"><img class="art" src="../art/chapter-2.jpg" width="2400" height="1140" style="object-position:72% 50%" alt="Two small stars and a large one form a perceptron in the night sky, joined by a thick line and a thin line. Below, Vikram and Sisyphus sit by a glowing lamp."></div><main class="prose "><h1><span>Chapter 2: </span>Perceptron</h1><section id="chapter-2-perceptron" class="level1">
+
+<p>On the next climb up, Sisyphus asked, “Vikram, are you nervous about not knowing what Baital is going to ask you? He’s pure evil. I’d be nervous if I were in your place.”</p>
+<p>“Why would you be nervous?”</p>
+<p>“Because out of habit, I’d make up an answer<strong>,</strong> and that would be the end of me.”</p>
+<p>“Sisyphus, Baital doesn’t make me nervous. Not knowing what he’s going to ask doesn’t make me nervous either. He can’t harm me because I’ll answer him honestly if I know the answer.”</p>
+<p>They reached the mountaintop. Baital pointed his finger at Vikram and said, “So you’re back for more punishment.” Vikram waited for Baital to settle down on his back while Sisyphus hopelessly watched his rock go down the mountain.</p>
+<p>“What’s your question for me today<strong>?</strong>”</p>
+<p>“What’s a perceptron? Chop, chop, give me a quick<strong>,</strong> short answer.”</p>
+<p id="ix219">“A perceptron is the simplest neural network. It has input nodes where data goes in. The perceptron multiplies the input data by weights and applies an activation function<strong>,</strong> which outputs an answer<strong>:</strong> 1 or 0, yes or no.”</p>
+<p>“Very good<strong>.</strong> Your answer is correct<strong>,</strong> and you’ve bought yourself another day to live. I’ll see you tomorrow.” And he flew away to his tree.</p>
+<p>“I didn’t understand anything,” said Sisyphus<strong>. “</strong>What’s a perceptron? Funny name. Who came up with this idea, and what are input nodes and weights?”</p>
+<p>“Remember, I mentioned Frank Rosenblatt yesterday<strong>?</strong>”</p>
+<p>“Yes, I do. What about him?”</p>
+<p id="ix224">“He came up with the idea of a perceptron in 1957-58 and coined this word by combining ‘percept,’ from the Latin <em>percipere</em>, meaning ‘to perceive,’ with the suffix ‘-tron.’ Let me draw a picture of a perceptron and explain how it works<strong>,</strong> step by step.”</p>
+<p>They had already reached the level ground. They both sat down<strong>,</strong> and Vikram drew a picture of two small circles in a column and a big circle a little distance from the smaller circles in the horizontal direction.</p>
+<p id="ix226">“Okay, these three circles are the guts of the simplest perceptron. You feed the data into the smaller circles<strong>,</strong> called input nodes<strong>,</strong> and the bigger circle does all the work.”</p>
+<p>Vikram drew two lines<strong>,</strong> one from each smaller circle to the bigger circle. One line was thicker than the other.</p>
+<p id="ix228">“Sisyphus, these lines are the weights. The thicker the line, the bigger the weight, and the thinner the line, the smaller the weight. Do you follow me?”</p>
+<p>“I’m with you so far. Go on.”</p>
+<p>“If it’s a broken line, the weight is negative.”</p>
+<figure><img src="../figures/file0.jpg" width="1500" height="1010" loading="lazy" alt="Drawing in sand of a perceptron: two small input circles, one above the other, joined to a bigger circle, one by a thick line (bigger weight) and the other by a thin line (smaller weight). A broken line stands for a negative weight." /></figure>
+<p>“Step 1: Multiply the number in an input node by the weight connecting that smaller circle to the bigger circle. Do the same for the other smaller circle. Now the bigger circle gets these two numbers and adds them up. Let’s call this total <em>f</em>.”</p>
+<p>“What’s the next step?”</p>
+<p id="ix234">“It’s the last step. Rosenblatt used a simple rule: if <em>f</em> is greater than a threshold, the activation gives you 1.”</p>
+<p>“What if <em>f</em> is less than the threshold?”</p>
+<p>“In that case, the activation gives you 0.”</p>
+<p>“Ah, now I see how you get 1 and 0<strong>,</strong> or yes and no. Give me an example where the perceptron is useful.”</p>
+<p>“You can use a perceptron to control a lamp. If the answer is 1, the perceptron will turn it on. Otherwise, it won’t.”</p>
+<p>“But what’s the input?”</p>
+<p>“Is it dark? Is someone in the room? The input can be different depending on whether it’s a person, young or old, or a pet.”</p>
+<p>“What about the weights? How do you choose them? Do they remain the same?”</p>
+<p id="ix242">“Excellent questions, Sisyphus. The weights change according to a rule. I’ll write it down for you. Here it is:</p>
+<p><em>w</em> is changed to <em>w</em> + η(<em>y</em>-<em>y</em>’)<em>x</em></p>
+<p id="ix244">where <em>x</em> is the input, <em>y</em> is the correct answer, <em>y</em>’ is the perceptron’s answer, and η is an adjustable parameter called the learning rate. You do this for each input node and weight. When the weights stop changing, the perceptron is trained.”</p>
+<p>“How do you choose the weights when you begin training the network?”</p>
+<p>“You begin with zeros or random guesses.”</p>
+<p>“The perceptron is so simple. Did anyone criticize it?”</p>
+<p id="ix248">“Marvin Minsky and his colleague Seymour Papert did. They said that a single perceptron couldn’t solve certain problems at all.”</p>
+<p>“What if you have more than one perceptron? For example, perceptron layers.”</p>
+<p id="ix250">“Minsky and Papert said this extension was a ‘sterile’ direction, and later work proved them wrong.”</p>
+<p>“One last question, Vikram. What inspired Rosenblatt to develop a perceptron<strong>?</strong>”</p>
+<p id="ix252">“We have neurons in our body.”</p>
+<p>“Yes, but what’s a neuron made of?”</p>
+<p id="ix254">“Let me draw a picture of a neuron. It has dendrites<strong>,</strong> through which the input comes. The soma does all the work<strong>,</strong> like the perceptron, and the output goes through the axon to other neurons.”</p>
+<figure><img src="../figures/file1.jpg" width="1500" height="852" loading="lazy" alt="Drawing in sand of a neuron: branching dendrites bring the input to the round soma, and the output travels along the axon to other neurons." /></figure>
+<p id="ix256">“So a perceptron is like a sleuth who looks at clues, weighs each clue by how much it matters, adds them up, and makes a simple ‘yes’ or ‘no’ decision.”</p>
+<p>“Good analogy, Sisyphus, I’ll give you another one. It’s from the design of a poster. Inputs are visual elements on a poster, such as typography, color contrast, whitespace, and imagery. Weights give more importance to the headline than to the fine print. The threshold is the design director’s standard. If the overall visual balance is good, it’s a ‘yes,’ and the design is approved for print; otherwise, it’s sent back.”</p>
+</section></main><section class="appendix"><div class="prose"><section id="chapter-2-appendix-perceptron" class="level1">
+<h2>Chapter 2 Appendix: Perceptron</h2>
+<h3>Key Concepts</h3>
+<p id="ix773"><strong>Perceptron:</strong> the simplest neural network. It answers yes or no, 1 or 0.</p>
+<p><strong>Input:</strong> a number that goes into the perceptron. For the lamp, 1 means yes, it is dark, and 0 means no.</p>
+<p id="ix775"><strong>Weight:</strong> how much an input matters. A negative weight counts against a yes.</p>
+<p><strong>Threshold:</strong> the total must be greater than this number for the answer to be 1.</p>
+<p id="ix777"><strong>Learning rate:</strong> how big each correction is.</p>
+<h3>Key Formulas</h3>
+<p><strong>1. The total.</strong> Multiply each input <em>x</em> by its weight <em>w</em>, and add the products.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">f = w_{1}x_{1} + w_{2}x_{2}</annotation></semantics></math></p>
+<p><strong>2. The answer.</strong> Compare the total with the threshold. The perceptron’s answer is <em>y</em>’.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>’</mi><mo>=</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal">  if </mtext><mspace width="0.333em"></mspace></mrow><mi>f</mi><mo>&gt;</mo><mtext mathvariant="normal">threshold</mtext><mo>,</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mtext>otherwise</mtext><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>y</mi><mi>’</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y’ = 1\text{\ \ if\ }f &gt; \text{threshold},\ \ \ otherwise\ \ y’ = 0</annotation></semantics></math></p>
+<p id="ix783"><strong>3. Learning.</strong> Here <em>y</em> is the correct answer, and η is the learning rate.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is changed to </mtext><mspace width="0.333em"></mspace></mrow><mi>w</mi><mo>+</mo><mi>η</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>y</mi><mi>’</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">w\text{\ is\ changed\ to\ }w + \eta\left( y - y’ \right)x</annotation></semantics></math></p>
+<p>If the answer is right, <em>y</em> − <em>y</em>’ is 0, and nothing changes. Suppose the lamp should be on, but the perceptron says off. Then <em>y</em> − <em>y</em>’ is 1. With η = 0.1, the weight of each input that is 1 goes up by 0.1.</p>
+<h3>Exercise: Teach a Perceptron to Light a Lamp</h3>
+<p>This exercise is a web page. There is nothing to install and no code to write. Go to:</p>
+<p><a class="btn" href="../chapter2/index.html">Open the exercise</a></p>
+<p>1. Choose when the lamp should be on.</p>
+<p>2. Click Train. The weights change until the perceptron gets every answer right, if it can.</p>
+<p>Here the perceptron has learned to turn the lamp on only when it is dark and someone is there:</p>
+<figure><img src="../figures/file21.jpg" width="1128" height="1500" loading="lazy" alt="The web page after training: the lamp is on only when it is dark and someone is there, and both weights are 0.3." /></figure>
+<h3>Questions</h3>
+<p>1. Click Train. How many rounds does the perceptron need?</p>
+<p>2. Turn the lamp on only when it is dark and the room is empty. Which weight becomes negative, and why?</p>
+<p>3. Turn the lamp on when it is dark or someone is there, but not both. What happens?</p>
+<p>4. What other yes-or-no decision could a perceptron make? What would its inputs be?</p>
+<h3>Further Reading</h3>
+<p>Melanie Mitchell, <em>Artificial Intelligence: A Guide for Thinking Humans</em>, 2019. An early chapter explains the perceptron for general readers.</p>
+</section></div></section><nav class="turn" aria-label="Previous and next"><a class="previous" href="chapter-1.html"><img class="art" src="../art/chapter-1-small.jpg" width="2400" height="1140" style="object-position:38% 50%" alt="" loading="lazy"><span>Previous</span><strong>Chapter 1: History of AI</strong></a><a class="next" href="chapter-3.html"><img class="art" src="../art/chapter-3-small.jpg" width="2400" height="1140" style="object-position:40% 50%" alt="" loading="lazy"><span>Next</span><strong>Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</strong></a></nav>
+<footer><p><strong>Shunya.AI: King Vikram and Sisyphus</strong><br>© 2026 Rajiv K. Kalia</p><p><a href="../read/good-reads.html">Good Reads</a> <a href="../read/index.html">Index</a> <a href="../index.html#download">Download</a></p></footer>
+<script>{const m=document.getElementById('menu');document.addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('nav a'))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')m.open=false})}</script>
+</body>
+</html>

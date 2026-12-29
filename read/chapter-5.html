@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5: Boltzmann Machines | Shunya.AI</title>
+<meta name="description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises.">
+<meta property="og:title" content="Chapter 5: Boltzmann Machines | Shunya.AI"><meta property="og:description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises."><meta property="og:type" content="book"><meta property="og:image" content="https://rkalia414-hub.github.io/shunya-ai/art/chapter-5-small.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e98f45'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fbeecb' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page">
+<header><a class="logo" href="../index.html">Shunya.AI</a><details id="menu"><summary>Contents</summary><nav aria-label="Contents"><ol><li><a href="../read/preface.html">Preface</a></li><li><a href="../read/nomenclature.html">Nomenclature</a></li><li><a href="../read/opening-lecture.html">The Opening Lecture</a></li><li><a href="../read/overture.html">Overture: King Vikram and the Holy Man</a></li><li><a href="../read/prelude.html">Prelude: King Vikram Meets Sisyphus</a></li><li><a href="../read/chapter-1.html">Chapter 1: History of AI</a></li><li><a href="../read/chapter-2.html">Chapter 2: Perceptron</a></li><li><a href="../read/chapter-3.html">Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</a></li><li><a href="../read/chapter-4.html">Chapter 4: Hopfield Networks and Associative Memory</a></li><li><a href="../read/chapter-5.html">Chapter 5: Boltzmann Machines</a></li><li><a href="../read/chapter-6.html">Chapter 6: CNN and YOLO</a></li><li><a href="../read/chapter-7.html">Chapter 7: RNN and LSTM</a></li><li><a href="../read/chapter-8.html">Chapter 8: Transformers</a></li><li><a href="../read/chapter-9.html">Chapter 9: Diffusion Models</a></li><li><a href="../read/chapter-10.html">Chapter 10: Shunya</a></li><li><a href="../read/closing-lecture.html">The Closing Lecture</a></li><li><a href="../read/good-reads.html">Good Reads</a></li><li><a href="../read/index.html">Index</a></li></ol></nav></details></header>
+<div class="hero"><img class="art" src="../art/chapter-5.jpg" width="2400" height="1140" style="object-position:55% 50%" alt="Plato’s cave: chained prisoners watch shadows of a bird, a jar, and a tree on a wall lit by a fire behind them."></div><main class="prose "><h1><span>Chapter 5: </span>Boltzmann Machines</h1><section id="chapter-5-boltzmann-machines" class="level1">
+
+<p>Sisyphus couldn’t sleep very well that night, and between bouts of strange dreams, he spent half the night looking at Merope up in the sky. Early in the morning, he rose and muttered to himself, “Old memories are not good for sleep,” and then to the rock, “Let’s get going.” The sound of the moving rock woke Vikram, and he followed them as the first rays of the sun hit the mountaintop.</p>
+<p>Baital wasn’t happy to see them. “Why are you here so early?”</p>
+<p>No one bothered to answer him. Sisyphus spent a few minutes balancing the rock on the mountaintop, and just when he thought that the rock would stay put, Baital jumped onto the rock and from there climbed on Vikram’s back. The rock rumbled down, dashing Sisyphus’ slim hopes, and he cursed, “You imbecile! Why did you do that?”</p>
+<p>Baital laughed and replied, “Don’t you get it? The rock is too big for this small, flat patch at the top.” And the three of them started their descent.</p>
+<p>Without further ado, Baital asked Vikram, “What’s a restricted Boltzmann machine?”</p>
+<p id="ix374">“It’s an unsupervised neural network consisting of an input layer and a hidden layer.”</p>
+<p>“Good, you’re off the hook for a day, and I’m going back to get some more sleep.”</p>
+<p>Vikram and Sisyphus reached the base and fell asleep, leaning against the rock. The sound of distant thunder woke them.</p>
+<p>“What was Baital’s question today?” asked Sisyphus. “Didn’t make any sense to me.”</p>
+<p>“It was an easy question, and in a way, related to yesterday’s question about the Hopfield network.”</p>
+<p>“Explain the relationship in a few words,” he said, mimicking Baital’s tone.</p>
+<p id="ix380">Vikram laughed and said, “The Hopfield network is based on energy, and so is the restricted Boltzmann machine, or RBM.”</p>
+<p>“How is the RBM different from the Hopfield network?”</p>
+<p>“Let me draw a picture, and you’ll see the difference right away.”</p>
+<p>Vikram took out his penknife and drew a picture of the RBM.</p>
+<figure><img src="../figures/file7.jpg" width="1500" height="1230" loading="lazy" alt="Drawing in sand of a restricted Boltzmann machine: five input (visible) nodes on the left, each joined by a line to all four hidden nodes on the right, with no lines between nodes in the same layer" /></figure>
+<p id="ix385">“Oh, I see the difference. The RBM has two layers, which reminds me of the FNN. But there’s no output layer. Are you sure you’ve drawn it right?”</p>
+<p>“Yes, the drawing is correct. Let me explain how this neural network works.</p>
+<p id="ix387">“Step 1: This step is also known as initialization. The input layer is often called the visible layer. Visible nodes store the input data, and every visible node is connected to every hidden node. There are no connections between nodes in the same layer. The connections, or weights, between the visible and hidden nodes are assigned random numbers. These weights are just like the weights between the input and hidden nodes in the FNN.”</p>
+<p>“Anything else in Step 1?” asked Sisyphus.</p>
+<p id="ix389">“Yes. Every visible node and every hidden node is also assigned a random number called a bias.”</p>
+<p>“What’s the next step?”</p>
+<p>“Step 2: Compute the input to the hidden nodes. For each hidden node, multiply the number in each visible node by the weight connecting the two, and add up these contributions from all the visible nodes. To this sum, add the hidden node’s bias.”</p>
+<p>“Okay, next.”</p>
+<p id="ix393">“You apply a sigmoid function to the hidden node’s value. I’ll draw the sigmoid function for you.”</p>
+<figure><img src="../figures/file8.jpg" width="1500" height="941" loading="lazy" alt="Drawing in sand of the sigmoid function: an S-shaped curve that rises from near 0 for negative values, through 0.5 at zero, to near 1 for positive values" /></figure>
+<p>“It looks like the letter S.”</p>
+<p>“Yes, and it converts the hidden node’s value to a number between 0 and 1.”</p>
+<p>“That’s like a probability.”</p>
+<p>“Exactly.”</p>
+<p>“What do you do if you want a yes-or-no answer?”</p>
+<p id="ix400">“Ah, good question. You feed the probability to something called the Bernoulli distribution, and it gives you a 1 or a 0, which you interpret as yes or no.”</p>
+<p>“So, now the hidden nodes have values. What do you do next?”</p>
+<p>“Step 3 is the reverse of Step 2. You start with the hidden nodes’ values and predict the value of each visible node. For each visible node, multiply the number in each hidden node by the weight connecting the two, and add up these contributions from all the hidden nodes. To this sum, add the visible node’s bias. Then apply the sigmoid function to the visible node’s value.”</p>
+<p id="ix403">“Do you apply the Bernoulli distribution to the computed values of the visible nodes?”</p>
+<p>“Only if the visible nodes were fed 0s and 1s in the beginning,” said Vikram.</p>
+<p>“What do you do if the computed values differ from the input values?”</p>
+<p>“You adjust the weights and biases to reduce the error.”</p>
+<p id="ix407">“Doesn’t the RBM have a loss function?”</p>
+<p id="ix408">“It does, and it’s called cross entropy.”</p>
+<p>“What’s entropy?”</p>
+<p id="ix410">“The concept of entropy comes from physics. It’s a measure of disorder. The more disorder, the larger the entropy.”</p>
+<p>“How do you calculate entropy?”</p>
+<p>“Take the logarithm, or log, of each probability and multiply it by −1. Then take the average.”</p>
+<p>“That’s odd. Why do you multiply by −1?”</p>
+<p id="ix414">“Entropy is never negative. Since a probability is between 0 and 1, its log is never positive. Multiplying by −1 fixes the sign.”</p>
+<p>“You’ve told me what entropy is, but what’s cross entropy?”</p>
+<p id="ix416">“In an RBM, there are two probability distributions: one for the input data and the other for the visible data generated by the network. To compute the cross entropy, you multiply the first by the negative of the log of the second and add up all such contributions.”</p>
+<p>“So, the cross entropy is the loss function. Do you minimize it?”</p>
+<p>“Yes, and that’s how an RBM is trained.”</p>
+<p>“What happens after training?”</p>
+<p id="ix420">“The RBM can generate new things. If the input data are handwritten digits, the RBM can generate new images of handwritten digits.”</p>
+<p>“It sounds like the RBM can dream up new examples in the same style,” quipped Sisyphus.</p>
+<p id="ix422">“Not only that, but it can also fill in missing parts of images. People call it inpainting.”</p>
+<p id="ix423">“Let’s go back to where we started this conversation. Both the Hopfield network and the RBM are energy-based models. In the case of the Hopfield network, you minimize the energy, and here you minimize a loss function. I don’t see the connection between the two.”</p>
+<p id="ix424">“Sisyphus, there’s a quantity called free energy. It’s the energy minus the product of the temperature and the entropy. Usually, in an RBM, the temperature is set equal to 1. As you rightly pointed out, you minimize the energy in a Hopfield network. In an RBM, you end up lowering the free energy of the training data.”</p>
+<p>“I think I understand why it’s called a restricted machine. Is it because there are no connections between nodes in the same layer?”</p>
+<p>“Yes, that’s correct.”</p>
+<p>“But what’s Boltzmann got to do with this machine?”</p>
+<p id="ix428">“The probability distribution in an RBM was developed by a physicist named Ludwig Boltzmann. He also connected entropy to probability.”</p>
+<p>“Can you have more than one hidden layer?”</p>
+<p id="ix430">“Yes, you can stack many hidden layers, one on top of the other, and that’s a deep Boltzmann machine. You can also combine several of them: one for images, another for audio, and another for text.”</p>
+<p id="ix431">“Who designed Boltzmann machines?”</p>
+<p id="ix432">“Geoffrey Hinton, Terry Sejnowski, and David Ackley, in the 1980s. Hopfield and Hinton were awarded the Nobel Prize in Physics in 2024.”</p>
+<p id="ix433">“Vikram, the RBM reminds me of Plato’s allegory of the cave, where prisoners are chained inside a cave. They see flickering shadows on the wall in front of them. They don’t know that three-dimensional objects and a fire behind them have produced those shadows. The visible nodes are like the shadows on the wall, the objects behind the prisoners are the hidden nodes, the fire and its light are the weights and biases, and inferring the objects from the shadows is like the forward pass in an RBM.”</p>
+<p>“Bravo, Sisyphus! That’s a great analogy!”</p>
+<blockquote id="ix435">
+<p class="verse"><em>The ceiling lightened again, the slanting diagram<br />
+Slid slowly forth.</em><br />
+— Delmore Schwartz, “In the Naked Bed, in Plato’s Cave”</p>
+</blockquote>
+</section></main><section class="appendix"><div class="prose"><section id="chapter-5-appendix-restricted-boltzmann-machine" class="level1">
+<h2>Chapter 5 Appendix: Restricted Boltzmann Machine</h2>
+<h3>Key Concepts</h3>
+<p id="ix863"><strong>Restricted Boltzmann machine (RBM):</strong> a network with a visible layer and a hidden layer. Nodes in the same layer are not connected.</p>
+<p><strong>Unsupervised:</strong> the network learns from examples without being told the correct answers.</p>
+<p id="ix865"><strong>Entropy:</strong> a measure of disorder.</p>
+<p id="ix866"><strong>Cross entropy:</strong> the loss function. It measures how far the network’s data are from the input data.</p>
+<p id="ix867"><strong>Inpainting:</strong> filling in the missing part of an image.</p>
+<h3>Key Formulas</h3>
+<p id="ix869"><strong>1. A hidden node.</strong> Multiply each visible node <em>v</em> by its weight <em>w</em>, and add the products and the bias <em>b</em>. The sigmoid turns this sum <em>z</em> into the probability that the hidden node is 1.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>w</mi><mi>n</mi></msub><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">z = w_{1}v_{1} + w_{2}v_{2} + \ldots + w_{n}v_{n} + b</annotation></semantics></math></p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">sigmoid</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{sigmoid}\left( z \right) = \frac{1}{1 + e^{- z}}</annotation></semantics></math></p>
+<p>To go back from the hidden nodes to the visible nodes, use the same weights.</p>
+<p id="ix873"><strong>2. Cross entropy.</strong> Here <em>p</em> is a probability in the input data, <em>q</em> is the network’s probability for the same thing, and ln is the natural logarithm.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ln </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>q</mi><mn>1</mn></msub><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ln </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>q</mi><mn>2</mn></msub><mo>+</mo><mi>…</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L = - \left( p_{1}\text{\ ln\ }q_{1} + p_{2}\text{\ ln\ }q_{2} + \ldots \right)</annotation></semantics></math></p>
+<p><strong>3. Learning.</strong> Here <em>v</em> and <em>h</em> come from the input data, <em>v</em>’ and <em>h</em>’ come from the network after it goes back, and η is the learning rate.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is changed to </mtext><mspace width="0.333em"></mspace></mrow><mi>w</mi><mo>+</mo><mi>η</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mi>h</mi><mo>−</mo><mi>v</mi><mi>’</mi><mi>h</mi><mi>’</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w\text{\ is\ changed\ to\ }w + \eta\left( vh - v’h’ \right)</annotation></semantics></math></p>
+<h3>Exercise: Teach a Machine to Dream</h3>
+<p>This exercise is a web page. There is nothing to install and no code to write. Go to:</p>
+<p><a class="btn" href="../chapter5/index.html">Open the exercise</a></p>
+<p>1. Click Train. The RBM looks at handwritten digits, and its loss goes down.</p>
+<p>2. Click Dream. The RBM turns random dots into new digits.</p>
+<p>3. Choose a digit, and hide its bottom or its left. The RBM fills in the missing half.</p>
+<p>Here the RBM has dreamed up ten digits and filled in the bottom of a 5:</p>
+<figure><img src="../figures/file23.jpg" width="1500" height="1253" loading="lazy" alt="The web page after training: ten digits dreamed up by the machine, and a 5 whose hidden bottom half the machine has filled in." /></figure>
+<h3>Questions</h3>
+<p>1. Click Dream before you train the machine, and again after. What has changed?</p>
+<p>2. Look at ten dreams. Which digits do you recognize? Are any of them halfway between two digits?</p>
+<p>3. Hide the bottom of a 3, then of a 9. Where is the machine unsure, and why?</p>
+<p>4. Nobody told the machine what a digit is. What has it learned?</p>
+<h3>Further Reading</h3>
+<p id="ix891">Terrence J. Sejnowski, <em>The Deep Learning Revolution</em>, 2018. One of the inventors of the Boltzmann machine tells its story to general readers.</p>
+</section></div></section><nav class="turn" aria-label="Previous and next"><a class="previous" href="chapter-4.html"><img class="art" src="../art/chapter-4-small.jpg" width="2400" height="1140" style="object-position:30% 50%" alt="" loading="lazy"><span>Previous</span><strong>Chapter 4: Hopfield Networks and Associative Memory</strong></a><a class="next" href="chapter-6.html"><img class="art" src="../art/chapter-6-small.jpg" width="2400" height="1140" style="object-position:50% 50%" alt="" loading="lazy"><span>Next</span><strong>Chapter 6: CNN and YOLO</strong></a></nav>
+<footer><p><strong>Shunya.AI: King Vikram and Sisyphus</strong><br>© 2026 Rajiv K. Kalia</p><p><a href="../read/good-reads.html">Good Reads</a> <a href="../read/index.html">Index</a> <a href="../index.html#download">Download</a></p></footer>
+<script>{const m=document.getElementById('menu');document.addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('nav a'))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')m.open=false})}</script>
+</body>
+</html>

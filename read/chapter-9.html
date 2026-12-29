@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 9: Diffusion Models | Shunya.AI</title>
+<meta name="description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises.">
+<meta property="og:title" content="Chapter 9: Diffusion Models | Shunya.AI"><meta property="og:description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises."><meta property="og:type" content="book"><meta property="og:image" content="https://rkalia414-hub.github.io/shunya-ai/art/chapter-9-small.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e98f45'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fbeecb' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page">
+<header><a class="logo" href="../index.html">Shunya.AI</a><details id="menu"><summary>Contents</summary><nav aria-label="Contents"><ol><li><a href="../read/preface.html">Preface</a></li><li><a href="../read/nomenclature.html">Nomenclature</a></li><li><a href="../read/opening-lecture.html">The Opening Lecture</a></li><li><a href="../read/overture.html">Overture: King Vikram and the Holy Man</a></li><li><a href="../read/prelude.html">Prelude: King Vikram Meets Sisyphus</a></li><li><a href="../read/chapter-1.html">Chapter 1: History of AI</a></li><li><a href="../read/chapter-2.html">Chapter 2: Perceptron</a></li><li><a href="../read/chapter-3.html">Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</a></li><li><a href="../read/chapter-4.html">Chapter 4: Hopfield Networks and Associative Memory</a></li><li><a href="../read/chapter-5.html">Chapter 5: Boltzmann Machines</a></li><li><a href="../read/chapter-6.html">Chapter 6: CNN and YOLO</a></li><li><a href="../read/chapter-7.html">Chapter 7: RNN and LSTM</a></li><li><a href="../read/chapter-8.html">Chapter 8: Transformers</a></li><li><a href="../read/chapter-9.html">Chapter 9: Diffusion Models</a></li><li><a href="../read/chapter-10.html">Chapter 10: Shunya</a></li><li><a href="../read/closing-lecture.html">The Closing Lecture</a></li><li><a href="../read/good-reads.html">Good Reads</a></li><li><a href="../read/index.html">Index</a></li></ol></nav></details></header>
+<div class="hero"><img class="art" src="../art/chapter-9.jpg" width="2400" height="1140" style="object-position:30% 50%" alt="The mountain, the tree, and Vikram carrying Baital dissolve into grains of sand from left to right."></div><main class="prose "><h1><span>Chapter 9: </span>Diffusion Models</h1><section id="chapter-9-diffusion-models" class="level1">
+
+<p>A sandstorm woke up Vikram and Sisyphus, but that didn’t deter them from their mission. It took them much longer to reach the summit. Sisyphus knew it was useless to try to balance the rock in the gusty winds. Vikram had to help Baital get on his back.</p>
+<p>“Hold on tight, Baital. What’s your question?”</p>
+<p>“What’s a diffusion model in artificial intelligence?” shouted Baital in Vikram’s ear.</p>
+<p id="ix615">“It’s a neural network that learns from data and generates new stuff.”</p>
+<p>“Okay, turn around and take me back to my tree. You’re free for a day.”</p>
+<p>Sisyphus looked at Vikram questioningly.</p>
+<p>“Sisyphus, I’ve answered Baital’s question. I’m taking him back. He can’t fly in this storm. Go on, I’ll catch up with you.”</p>
+<p>Reaching the base, Sisyphus tried to shield himself behind the rock. Vikram had a big scarf covering his head and face. He took out another scarf from his bag and handed it to Sisyphus. “Cover yourself with this.”</p>
+<p>“Thanks, Vikram. I’ve been through these storms. They don’t come very often, and they don’t last long.”</p>
+<p>An hour later, the wind died down, and Sisyphus handed the scarf back to Vikram.</p>
+<p>“What was Baital’s question today?” asked Sisyphus.</p>
+<p>“It was about diffusion models.”</p>
+<p>“What are they good for?”</p>
+<p id="ix625">“Lots of things. They are generative models.”</p>
+<p>“How are they different from the other neural networks you’ve told me about?”</p>
+<p>“Most networks you’ve met so far take something in and label it. They take something that already exists and make sense of it. Diffusion models do the opposite: they produce something new from noise.”</p>
+<p>“Sounds intriguing. Tell me how they generate new things from noise.”</p>
+<p id="ix629">“First, I’ll describe diffusion models for image generation. There are two processes: the forward process, in which a little random noise is gradually added to an image until it becomes static noise, and the reverse process, in which a network is trained to undo that, one small denoising step at a time, until an image reappears.”</p>
+<p>“Is it the same image?”</p>
+<p>“No, the network learns to generate similar images.”</p>
+<p>“That sounds mysterious to me.”</p>
+<p>“Okay, let me draw a clean image and gradually add sand, a little at a time.”</p>
+<figure><img src="../figures/file27.jpg" width="1500" height="600" loading="lazy" alt="Drawing in sand of the forward process in four steps: a clean image of a sun, a tree and a hill, the same image with a little sand, then with more sand, and finally only noise." /></figure>
+<p id="ix635">“Vikram, the image is gone. It’s completely covered with sand. Is that what you call noise?”</p>
+<p id="ix636">“Yes. The forward process is used only during training.”</p>
+<p>“How does the reverse process work?”</p>
+<p id="ix638">“The reverse process gradually removes the noise. It’s like sculpting a picture out of noise.”</p>
+<p>“You haven’t told me yet how new images are generated.”</p>
+<p id="ix640">“To generate something new, you start from random static and run the trained network backward: predict the noise, subtract a little of it, and repeat.”</p>
+<p id="ix641">“Vikram, this reminds me of an anecdote about Michelangelo, who supposedly said: ‘I don’t carve a statue — I simply remove the marble that isn’t part of it.’”</p>
+<p id="ix642">“Sisyphus, a diffusion model works the same way. It doesn’t paint a picture stroke by stroke. It starts with a block of pure noise and gradually removes the noise until a picture is left behind.”</p>
+<p>“Why doesn’t a diffusion model remove noise in one step? Wouldn’t that be more efficient than chipping away at it little by little?”</p>
+<p>“Breaking a hard problem into small, dependable steps and solving them one by one is better than trying to solve it all at once.”</p>
+<p>“Vikram, it seems to me that adding noise is easier than removing it.”</p>
+<p id="ix646">“You’re right. One of the developers said: ‘Creating noise from data is easy; creating data from noise is generative modeling.’”</p>
+<p>“Vikram, when I think of diffusion, I imagine ink spreading on paper.”</p>
+<p>“That’s a good example.”</p>
+<p>“But how do you reverse the spreading of ink?”</p>
+<p id="ix650">“There are two ways to do it on a computer: with diffusion models or with flow matching models. But first, let’s try to understand how ink spreads on paper. Ink molecules follow Newton’s second law: force equals mass times acceleration. Newton’s equations are reversible — reverse every molecule’s motion, and the ink retraces its path back to the drop. But countless random collisions scramble the ink molecules, and reversing the process recovers a plausible small drop, not necessarily the original one.”</p>
+<p id="ix651">“Okay, I understand that. Now tell me how the reverse process works in diffusion and flow matching models.”</p>
+<p id="ix652">“Imagine a dancer holding a pose. The dancer improvises a little at every step, and after many steps, nothing of the original pose remains. The reverse diffusion process is like sculpting choreography out of that pure improvisation: the dancer undoes it step by step and arrives at a different starting pose. In a flow model, the dancer retraces the steps exactly and returns to the original pose.”</p>
+<p>“How does the dancer in a flow model know the way back?”</p>
+<p id="ix654">“At every moment, the dancer knows which way to move and how fast. That’s what happens in a flow model.”</p>
+<p>“And how do these models learn?”</p>
+<p id="ix656">“By guessing. During training, we add the noise ourselves, so we know the right answers. A diffusion model guesses the noise we added, and a flow model guesses the change in position with time. The loss function measures how far each guess is from the right answer.”</p>
+<p>“Diffusion processes have been known for ages, but these ideas sound new.”</p>
+<p id="ix658">“That’s not entirely true, Sisyphus. One of the key ideas in diffusion models comes from Paul Langevin’s 1908 paper on the motion of a big molecule being pushed around by lots of small molecules. In one version of diffusion models, the network learns which direction leads toward a realistic image. That’s called score matching. Then Langevin’s equation takes over: a steady pull in that direction, plus small random kicks.”</p>
+<p id="ix659">“Yesterday, we talked about transformers. They are also generative models. How are diffusion models different from transformers?”</p>
+<p id="ix660">“Transformers generate the next token, for example, the next word in a sentence. Diffusion models work on the whole image at once, removing a little noise at each step.”</p>
+<p>“What are some of the applications of diffusion models?”</p>
+<p id="ix662">“Photo editing, video generation, music generation, and drug design. Stable Diffusion, for example, can convert text into original artwork.”</p>
+<p id="ix663">“Vikram, diffusion models remind me of Dante’s journey. It begins in noise.”</p>
+<p class="verse"><em>Languages diverse, horrible dialects,<br />
+Accents of anger, words of agony,<br />
+And voices high and hoarse, with sound of hands,<br />
+Made up a tumult that goes whirling on<br />
+Forever in that air forever black,<br />
+Even as the sand doth, when the whirlwind breathes.</em></p>
+<p class="verse by">— <em>Inferno</em>, Canto III</p>
+<p>“Then he climbs, step by step.”</p>
+<p class="verse"><em>We now were hunting up the sacred stairs,<br />
+And it appeared to me by far more easy<br />
+Than on the plain it had appeared before.</em></p>
+<p class="verse by">— <em>Purgatorio</em>, Canto XII</p>
+<p>“And at the end, an image appears.”</p>
+<p class="verse"><em>Within the deep and luminous subsistence<br />
+Of the High Light appeared to me three circles,<br />
+Of threefold color and of one dimension.</em></p>
+<p class="verse by" id="ix665">— <em>Paradiso</em>, Canto XXXIII, translated by Henry Wadsworth Longfellow</p>
+</section></main><section class="appendix"><div class="prose"><section id="chapter-9-appendix-diffusion-models" class="level1">
+<h2>Chapter 9 Appendix: Diffusion Models</h2>
+<h3>Key Concepts</h3>
+<p id="ix981"><strong>Diffusion model:</strong> a network that learns to turn noise into new images.</p>
+<p id="ix982"><strong>Forward process:</strong> noise is added to an image a little at a time, until only noise is left. It is used only during training.</p>
+<p id="ix983"><strong>Reverse process:</strong> the noise is removed a little at a time, until a new image appears.</p>
+<p id="ix984"><strong>Score matching:</strong> the network learns the score, the direction that leads toward a realistic image.</p>
+<p id="ix985"><strong>Flow model:</strong> it also turns noise into images, but without random kicks. The same noise always gives the same image.</p>
+<h3>Key Formulas</h3>
+<p id="ix987"><strong>1. Adding noise.</strong> Here <em>x</em> is a clean image, <em>ε</em> is the noise, and <em>t</em> goes from 0 (no noise) to 1 (only noise).</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>x</mi><mo>+</mo><mi>t</mi><mi>ε</mi></mrow><annotation encoding="application/x-tex">x_{t} = (1 - t)x + t\varepsilon</annotation></semantics></math></p>
+<p>Many diffusion models use slightly different amounts, but the idea is the same.</p>
+<p id="ix990"><strong>2. The loss function.</strong> We added the noise ourselves, so we know the right answer <em>ε</em>. The network’s guess is <em>ε’</em>.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">loss</mtext><mo>=</mo><mtext mathvariant="normal">average of</mtext><mspace width="0.222em"></mspace><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>ε’</mi><mo>−</mo><mi>ε</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\text{loss} = \text{average of }(\varepsilon' - \varepsilon)^{2}</annotation></semantics></math></p>
+<p>This is called the mean squared error. A flow model uses the same formula, but it guesses the velocity, <em>v</em> = <em>ε</em> − <em>x</em>, instead of the noise.</p>
+<p id="ix993"><strong>3. A step in a diffusion model.</strong> This is Langevin’s idea: a steady pull plus a random kick. Here <em>s</em> is the score, <em>d</em> is the size of the step, and <em>z</em> is a random number.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">new</mtext><mspace width="0.222em"></mspace><mi>x</mi><mo>=</mo><mtext mathvariant="normal">old</mtext><mspace width="0.222em"></mspace><mi>x</mi><mo>+</mo><mi>d</mi><mi>s</mi><mo>+</mo><msqrt><mn>2</mn><mi>d</mi></msqrt><mi>z</mi></mrow><annotation encoding="application/x-tex">\text{new }x = \text{old }x + ds + \sqrt{2d}z</annotation></semantics></math></p>
+<p id="ix995"><strong>4. A step in a flow model.</strong> The velocity <em>v</em> points from the image to the noise. To go from the noise to an image, take small steps the other way. There is no random kick, so a flow model can retrace its steps.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">new</mtext><mspace width="0.222em"></mspace><mi>x</mi><mo>=</mo><mtext mathvariant="normal">old</mtext><mspace width="0.222em"></mspace><mi>x</mi><mo>−</mo><mi>d</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">\text{new }x = \text{old }x - dv</annotation></semantics></math></p>
+<h3>Exercise: Turn Noise into a Picture</h3>
+<p>This exercise is a web page. There is nothing to install and no code to write. Go to:</p>
+<p><a class="btn" href="../chapter9/index.html">Open the exercise</a></p>
+<p>1. Move the slider to bury Vikram’s drawing in noise.</p>
+<p>2. Click Remove the noise. A diffusion model and a flow model start from the same noise, and each brings back a picture.</p>
+<p>3. Click it again, and watch the red grain. A ring shows where it landed before.</p>
+<p>Here the red grain lands in a new place in the diffusion model, and in the same place in the flow model:</p>
+<figure><img src="../figures/file28.jpg" width="1500" height="1245" loading="lazy" alt="The web page: the same noise has been turned into a drawing of a sun, a tree and a hill by a diffusion model and by a flow model. A red grain lands in a new place in the diffusion model and in the same place in the flow model." /></figure>
+<h3>Questions</h3>
+<p>1. Move the slider slowly. How much noise does it take to hide the drawing?</p>
+<p>2. Click Remove the noise three times. In which model does the red grain surprise you, and why?</p>
+<p>3. Click Run the flow backward. Where do the grains go? Which dancer in Chapter 9 does this remind you of?</p>
+<p>4. Choose 1 step, then 5, 20, and 100. Why is it better to remove the noise little by little?</p>
+<h3>Further Reading</h3>
+<p id="ix1011">Jay Alammar, “The Illustrated Stable Diffusion,” 2022. A blog post that explains with pictures how a diffusion model turns text into images.</p>
+</section></div></section><nav class="turn" aria-label="Previous and next"><a class="previous" href="chapter-8.html"><img class="art" src="../art/chapter-8-small.jpg" width="2400" height="1140" style="object-position:52% 50%" alt="" loading="lazy"><span>Previous</span><strong>Chapter 8: Transformers</strong></a><a class="next" href="chapter-10.html"><img class="art" src="../art/chapter-10-small.jpg" width="2400" height="1140" style="object-position:42% 50%" alt="" loading="lazy"><span>Next</span><strong>Chapter 10: Shunya</strong></a></nav>
+<footer><p><strong>Shunya.AI: King Vikram and Sisyphus</strong><br>© 2026 Rajiv K. Kalia</p><p><a href="../read/good-reads.html">Good Reads</a> <a href="../read/index.html">Index</a> <a href="../index.html#download">Download</a></p></footer>
+<script>{const m=document.getElementById('menu');document.addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('nav a'))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')m.open=false})}</script>
+</body>
+</html>

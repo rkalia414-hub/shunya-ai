@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6: CNN and YOLO | Shunya.AI</title>
+<meta name="description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises.">
+<meta property="og:title" content="Chapter 6: CNN and YOLO | Shunya.AI"><meta property="og:description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises."><meta property="og:type" content="book"><meta property="og:image" content="https://rkalia414-hub.github.io/shunya-ai/art/chapter-6-small.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e98f45'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fbeecb' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page">
+<header><a class="logo" href="../index.html">Shunya.AI</a><details id="menu"><summary>Contents</summary><nav aria-label="Contents"><ol><li><a href="../read/preface.html">Preface</a></li><li><a href="../read/nomenclature.html">Nomenclature</a></li><li><a href="../read/opening-lecture.html">The Opening Lecture</a></li><li><a href="../read/overture.html">Overture: King Vikram and the Holy Man</a></li><li><a href="../read/prelude.html">Prelude: King Vikram Meets Sisyphus</a></li><li><a href="../read/chapter-1.html">Chapter 1: History of AI</a></li><li><a href="../read/chapter-2.html">Chapter 2: Perceptron</a></li><li><a href="../read/chapter-3.html">Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</a></li><li><a href="../read/chapter-4.html">Chapter 4: Hopfield Networks and Associative Memory</a></li><li><a href="../read/chapter-5.html">Chapter 5: Boltzmann Machines</a></li><li><a href="../read/chapter-6.html">Chapter 6: CNN and YOLO</a></li><li><a href="../read/chapter-7.html">Chapter 7: RNN and LSTM</a></li><li><a href="../read/chapter-8.html">Chapter 8: Transformers</a></li><li><a href="../read/chapter-9.html">Chapter 9: Diffusion Models</a></li><li><a href="../read/chapter-10.html">Chapter 10: Shunya</a></li><li><a href="../read/closing-lecture.html">The Closing Lecture</a></li><li><a href="../read/good-reads.html">Good Reads</a></li><li><a href="../read/index.html">Index</a></li></ol></nav></details></header>
+<div class="hero"><img class="art" src="../art/chapter-6.jpg" width="2400" height="1140" style="object-position:50% 50%" alt="A dancer leaps on a stage inside a YOLO box, with the joints of her body marked by dots."></div><main class="prose "><h1><span>Chapter 6: </span>CNN and YOLO</h1><section id="chapter-6-cnn-and-yolo" class="level1">
+
+<p>Baital was in a good mood when Vikram arrived, with Sisyphus trailing behind.</p>
+<p>“Good morning, Vikram.”</p>
+<p>“Good morning, Baital. Let’s get going.”</p>
+<p>“I don’t feel like leaving the tree today.”</p>
+<p>“Don’t make me come and grab you.”</p>
+<p>Sisyphus arrived with his rock just when Baital climbed on Vikram’s back and fired his question: “What does a convolutional neural network do?”</p>
+<p id="ix443">“A convolutional neural network is a deep learning model that analyzes images, identifies small details in them, and combines those details into recognizable objects.”</p>
+<p>“Good. I’m going back. See you tomorrow.”</p>
+<p>Vikram and Sisyphus silently walked back to the base of the mountain, where the rock was resting.</p>
+<p id="ix446">“Vikram, I’m curious about what you said up there,” said Sisyphus. “How does a convolutional neural network identify objects? Yesterday, we were talking about Plato’s cave. Can a deep learning model look at the images in the cave and tell us what they are?”</p>
+<p id="ix447">“Yes, it can. A convolutional neural network, or CNN for short, is a deep learning model consisting of many layers. It identifies objects by analyzing the visual data in images.”</p>
+<p>“Start with ‘convolutional.’ Never heard this word before.”</p>
+<p>“Okay, let me draw a convolutional layer and explain what it does.”</p>
+<figure><img src="../figures/file9.jpg" width="1500" height="552" loading="lazy" alt="Drawing in sand of a convolutional layer: an image made of pixels goes through convolution (filters), activation (ReLU) and pooling (smaller)." /></figure>
+<p id="ix451">“The convolutional layer is the backbone of a CNN,” continued Vikram. “It receives input data in the form of pixel intensities and performs three operations: convolution, activation, and pooling. Let me explain these operations step by step using diagrams.”</p>
+<p>Sisyphus looked on as Vikram drew a diagram and asked, “What’s that small patch on the image?”</p>
+<figure><img src="../figures/file10.jpg" width="1500" height="935" loading="lazy" alt="Drawing in sand of a pixel image of the number 3, with a small 2x2 filter, or kernel, that slides over the image." /></figure>
+<p id="ix454">“It’s called a filter or a kernel. It’s a small grid of numbers. The filter performs the convolution operation.”</p>
+<p>“How?”</p>
+<p id="ix456">“The convolution operation involves sliding a filter over an image, looking at a few pixels at a time. This operation produces a high value wherever the pattern it’s tuned for shows up. Now I’ll draw another diagram. This one has three pieces: input image, filter, alias kernel, and output. First, you put the 2x2 kernel on a 2x2 patch of the image. Next, multiply the numbers in the patch with the numbers in the kernel. Finally, add those numbers. That’s the first pixel of the output.”</p>
+<figure><img src="../figures/file11.jpg" width="1500" height="710" loading="lazy" alt="Drawing in sand of a convolution: a 3x3 input image and a 2x2 kernel give a 2x2 output. The first output pixel is (1x0) + (0x1) + (3x1) + (1x0) = 3." /></figure>
+<p>“The convolution operation reduces the size of the image,” observed Sisyphus.</p>
+<p>“Yes, indeed,” replied Vikram.</p>
+<p>“What’s the next step?” asked Sisyphus.</p>
+<p id="ix461">“Activation, by applying ReLU to the convolution output,” replied Vikram.</p>
+<p>“What comes after that?”</p>
+<p id="ix463">“Pooling. It keeps the important information and drops the rest. Pooling shrinks the output, usually by keeping only the strongest value in each small block. This is called max pooling. Again, I’ll draw a diagram to explain how it works.”</p>
+<figure><img src="../figures/file12.jpg" width="1500" height="750" loading="lazy" alt="Drawing in sand of max pooling: a 4x4 grid of numbers becomes a 2x2 grid by keeping the largest number in each block." /></figure>
+<p>“So that completes the convolutional layer,” concluded Vikram.</p>
+<p>“Is that it?” asked Sisyphus.</p>
+<p>“Not really. Next, you stack many convolutional layers to pick up all the subtle features in an image. The last step involves classification of objects in images. To do that, you feed the output of the last convolutional layer to an FNN, which gives the final output. For example, if you’re classifying handwritten digits, the CNN will give the probability of a digit being 0, 1, 2, …, 9.”</p>
+<p id="ix468">“Is there a loss function?” asked Sisyphus.</p>
+<p id="ix469">“Yes, cross entropy is the loss function in the case of classification tasks,” replied Vikram.</p>
+<p id="ix470">“What about backpropagation and gradient descent?”</p>
+<p>“They are in there too, during training.”</p>
+<p>“Vikram, you never mentioned weights today. How come?”</p>
+<p id="ix473">“Sorry, I forgot. The numbers in kernels are the weights in a CNN.”</p>
+<p>“And are there biases in a CNN?”</p>
+<p id="ix475">“Biases are added to each filter’s output.”</p>
+<p>“Is a CNN better than an FNN at classifying handwritten digits?” asked Sisyphus.</p>
+<p>“Yes, slightly better at digit classification but much better at classifying complex images.”</p>
+<p>“What are the applications of a CNN?” asked Sisyphus.</p>
+<p id="ix479">“A CNN has a wide range of applications in medical imaging, self-driving vehicles, environmental monitoring, video analysis, and natural language processing. There’s also a specialized CNN architecture for object detection.”</p>
+<p>“What’s it called?”</p>
+<p id="ix481">“YOLO, which stands for You Only Look Once.”</p>
+<p>“Tell me about YOLO.”</p>
+<p id="ix483">“One of the best ways to describe YOLO is in the context of dancing, where it acts as a choreographer’s eye. YOLO can locate dancers on a stage and read each dancer’s body in motion. It finds key points — shoulders, elbows, knees, ankles, etc. — in every video frame, in a single glance.”</p>
+<p>“How does a single glance find every object?”</p>
+<p id="ix485">“Each frame is divided into a grid of cells, and every cell predicts what’s centered there — <em>a box, confidence, and object class </em>— all at once. A single pass is quick enough to run live — the breakthrough that made real-time detection possible. In dance, the joint positions of a dancer are tracked from frame to frame to classify a lunge, a kick, or a spin. YOLO can also help provide real-time feedback by comparing a pose to a reference, scoring form the way a coach would.”</p>
+<p>“How is scoring done?”</p>
+<p>“Scoring is done by finding the person in a video frame and estimating the location of each joint. The score is determined by comparing the joint angles to those of a reference frame.”<em></em></p>
+<p id="ix488">“Vikram, I’m imagining YOLO analyzing Terpsichore. I’m sure the score will be perfect.”</p>
+<figure><img src="../figures/file15.jpg" width="1500" height="1133" loading="lazy" alt="Drawing in sand of Sisyphus sitting against his rock and imagining Terpsichore, the Muse of dance, inside a YOLO box. After a drawing by Charles Meynier, she dances on her toes with one leg kicked back, her scarf flying and a tambourine raised in her hand; dots mark the key points of her body, and the label reads score: perfect." /></figure>
+<p id="ix490"><strong>Terpsichore — Delighting in Dance</strong></p>
+<p>“In that case, she would be the reference.”</p>
+<figure><img src="../figures/file13.jpg" width="1500" height="981" loading="lazy" alt="Map of YOLO applications, with YOLO at the center linked to topics such as autonomous vehicles, security systems, face recognition, aircraft detection, remote sensing, agriculture and medical diagnosis." /></figure>
+<p>“Can YOLO teach me the best way to push the rock?”</p>
+<p id="ix494">“Maybe. Robots use YOLO to guide their motion.”</p>
+<p>“What’s this word, robot?”</p>
+<p id="ix496">“The word robot comes from the Czech language, and it means forced labor.”</p>
+<p>“Sounds like I’m a robot.”</p>
+<p>Vikram kept quiet and watched Sisyphus staring at the rock for a long time.</p>
+<p id="ix499">“A robot wouldn’t dream of Merope,” said Sisyphus.</p>
+<p id="ix500">“Not today,” answered Vikram. “Maybe someday, a robot will dream of a Merope of its own.”</p>
+</section></main><section class="appendix"><div class="prose"><section id="chapter-6-appendix-convolutional-neural-network" class="level1">
+<h2>Chapter 6 Appendix: Convolutional Neural Network</h2>
+<h3>Key Concepts</h3>
+<p id="ix894"><strong>Convolutional neural network (CNN):</strong> a deep network that finds small details in an image and combines them into objects.</p>
+<p id="ix895"><strong>Filter, or kernel:</strong> a small grid of numbers that slides over the image. These numbers are the weights.</p>
+<p id="ix896"><strong>Convolution:</strong> at each stop, the filter gives a high value if it finds the pattern it is tuned for.</p>
+<p id="ix897"><strong>Pooling:</strong> shrinks the output but keeps its strongest values.</p>
+<p id="ix898"><strong>YOLO (You Only Look Once):</strong> a CNN that finds the objects in an image in a single glance.</p>
+<h3>Key Formulas</h3>
+<p id="ix900"><strong>1. Convolution.</strong> Multiply each number <em>x</em> in a patch of the image by the number <em>w</em> in the same place in the filter. Add the products and the bias <em>b</em>.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>w</mi><mn>4</mn></msub><msub><mi>x</mi><mn>4</mn></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">z = w_{1}x_{1} + w_{2}x_{2} + w_{3}x_{3} + w_{4}x_{4} + b</annotation></semantics></math></p>
+<p>In Chapter 6, with no bias, the first patch gave (1 × 0) + (0 × 1) + (3 × 1) + (1 × 0) = 3.</p>
+<p id="ix903"><strong>2. ReLU.</strong> It turns negative numbers into zero and leaves positive numbers alone.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ReLU</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{ReLU}\left( z \right) = \max\left( 0,\ z \right)</annotation></semantics></math></p>
+<p id="ix905"><strong>3. Max pooling.</strong> Keep the largest number in each block of four.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">output</mtext><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>z</mi><mn>2</mn></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>z</mi><mn>3</mn></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>z</mi><mn>4</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{output} = \max\left( z_{1},\ z_{2},\ z_{3},\ z_{4} \right)</annotation></semantics></math></p>
+<h3>Exercise: Slide a Filter over a Picture</h3>
+<p>This exercise is a web page. There is nothing to install and no code to write. Go to:</p>
+<p><a class="btn" href="../chapter6/index.html">Open the exercise</a></p>
+<p>1. Choose a picture, or draw your own.</p>
+<p>2. Choose a filter, and click Slide the filter. Watch the sum change at each stop.</p>
+<p>Here a filter has found the left edges of a 3:</p>
+<figure><img src="../figures/file24.jpg" width="1328" height="1500" loading="lazy" alt="The web page: a picture of the number 3, and what is left of it after convolution, ReLU, and pooling with a filter that finds left edges." /></figure>
+<h3>Questions</h3>
+<p>1. Choose the house. Which parts show up with Left edges? Which with Top edges?</p>
+<p>2. Change the numbers in the filter so that it finds right edges.</p>
+<p>3. Pooling throws away most of the numbers. Can you still tell where the edges are?</p>
+<p>4. You chose the numbers in this filter. Who chooses them in a real CNN?</p>
+<h3>Further Reading</h3>
+<p>Fei-Fei Li, <em>The Worlds I See</em>, 2023. A pioneer of computer vision tells how machines learned to recognize images.</p>
+</section></div></section><nav class="turn" aria-label="Previous and next"><a class="previous" href="chapter-5.html"><img class="art" src="../art/chapter-5-small.jpg" width="2400" height="1140" style="object-position:55% 50%" alt="" loading="lazy"><span>Previous</span><strong>Chapter 5: Boltzmann Machines</strong></a><a class="next" href="chapter-7.html"><img class="art" src="../art/chapter-7-small.jpg" width="2400" height="1140" style="object-position:62% 50%" alt="" loading="lazy"><span>Next</span><strong>Chapter 7: RNN and LSTM</strong></a></nav>
+<footer><p><strong>Shunya.AI: King Vikram and Sisyphus</strong><br>© 2026 Rajiv K. Kalia</p><p><a href="../read/good-reads.html">Good Reads</a> <a href="../read/index.html">Index</a> <a href="../index.html#download">Download</a></p></footer>
+<script>{const m=document.getElementById('menu');document.addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('nav a'))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')m.open=false})}</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7: RNN and LSTM | Shunya.AI</title>
+<meta name="description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises.">
+<meta property="og:title" content="Chapter 7: RNN and LSTM | Shunya.AI"><meta property="og:description" content="A novella about the basics of AI, told as a dialogue between King Vikram and Sisyphus. Free to read, with nine hands-on exercises."><meta property="og:type" content="book"><meta property="og:image" content="https://rkalia414-hub.github.io/shunya-ai/art/chapter-7-small.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e98f45'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fbeecb' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="page">
+<header><a class="logo" href="../index.html">Shunya.AI</a><details id="menu"><summary>Contents</summary><nav aria-label="Contents"><ol><li><a href="../read/preface.html">Preface</a></li><li><a href="../read/nomenclature.html">Nomenclature</a></li><li><a href="../read/opening-lecture.html">The Opening Lecture</a></li><li><a href="../read/overture.html">Overture: King Vikram and the Holy Man</a></li><li><a href="../read/prelude.html">Prelude: King Vikram Meets Sisyphus</a></li><li><a href="../read/chapter-1.html">Chapter 1: History of AI</a></li><li><a href="../read/chapter-2.html">Chapter 2: Perceptron</a></li><li><a href="../read/chapter-3.html">Chapter 3: Deep Learning and Feedforward Neural Network (FNN)</a></li><li><a href="../read/chapter-4.html">Chapter 4: Hopfield Networks and Associative Memory</a></li><li><a href="../read/chapter-5.html">Chapter 5: Boltzmann Machines</a></li><li><a href="../read/chapter-6.html">Chapter 6: CNN and YOLO</a></li><li><a href="../read/chapter-7.html">Chapter 7: RNN and LSTM</a></li><li><a href="../read/chapter-8.html">Chapter 8: Transformers</a></li><li><a href="../read/chapter-9.html">Chapter 9: Diffusion Models</a></li><li><a href="../read/chapter-10.html">Chapter 10: Shunya</a></li><li><a href="../read/closing-lecture.html">The Closing Lecture</a></li><li><a href="../read/good-reads.html">Good Reads</a></li><li><a href="../read/index.html">Index</a></li></ol></nav></details></header>
+<div class="hero"><img class="art" src="../art/chapter-7.jpg" width="2400" height="1140" style="object-position:62% 50%" alt="Sisyphus pushes his rock up the slope, shown at four moments. The earlier ones fade away like old memories."></div><main class="prose "><h1><span>Chapter 7: </span>RNN and LSTM</h1><section id="chapter-7-rnn-and-lstm" class="level1">
+
+<p>On the way up, Sisyphus slipped and fell. Vikram, who was by his side, quickly stopped the rock from rolling over Sisyphus.</p>
+<p>“Thanks, Vikram. You saved me from getting hurt today.”</p>
+<p>“Don’t mention it. Are you okay?”</p>
+<p>“Yes, just very tired of doing the same thing over and over again.”</p>
+<p>They reached the top, and Baital jumped on Vikram’s back. He turned to Sisyphus and said, “I saw what happened to you. You are a klutz, Sisyphus.”</p>
+<p>“Mind your own bloody business,” replied Sisyphus.</p>
+<p>Vikram intervened, “Baital, leave him alone. He’s not bothering you. What’s the question today?”</p>
+<p>“Oh, yes, tell me what a recurrent neural network does.”</p>
+<p id="ix510">“A recurrent neural network, or RNN for short, teaches a computer to remember what came before and predict the future one step at a time.”</p>
+<p>Baital patted Vikram on the back and flew away without saying a word.</p>
+<p>“Is an RNN different from anything you told me before?” asked Sisyphus.</p>
+<p>“Yes, it’s different. Other neural networks, like FNNs and CNNs, don’t have memory. RNNs do.”</p>
+<p id="ix514">“Well, Hopfield networks have associative memory. You told me so.”</p>
+<p id="ix515">“That’s true. Hopfield networks have static memory that doesn’t change with time. RNNs have dynamic memory that changes with time. Give a clue to a Hopfield network, and it’ll recall a memory stored in it.”</p>
+<p>“Show a Hopfield network one step, and it’ll recall the whole dance. I get it. Vikram, give me an example of dynamic memory.”</p>
+<p id="ix517">“Sisyphus, Merope is your static memory, and the climb, day after day, is your dynamic memory.”</p>
+<p>They sat down on the level ground facing each other, and Vikram continued his discourse on RNNs.</p>
+<p id="ix519">“RNNs teach computers to remember what came before and to understand time and history. They deal with data that changes with time. Take, for example, the sentence I just spoke. The words follow each other in a certain order, and an RNN models a sequence like that. Regular neural networks, like FNNs, can’t do that. Here’s another example: ‘The dog bit the man’ and ‘The man bit the dog.’ These two sentences have the same words but different meanings. They look the same to a neural network that ignores sequence. RNNs were designed to address this shortcoming of regular neural networks.”</p>
+<p>“Vikram, draw an RNN diagram so that I can see how it models dynamic memory.”</p>
+<figure><img src="../figures/file16.jpg" width="1500" height="852" loading="lazy" alt="Drawing in sand of a recurrent neural network over four time steps: inputs x, hidden nodes h and outputs y, with the same weights w1, w2 and w3 at every step." /></figure>
+<p id="ix522">“An RNN has an input layer, a hidden layer, and an output layer. The input data is a sequence in which every datum has its own time step.”</p>
+<p>“So, the input data is a time series,” said Sisyphus.</p>
+<p id="ix524">“Yes, the time series data is fed into the input nodes just as I showed in the diagram. Each time an RNN processes a new piece of input, it also looks at a summary of the past sequence, called the hidden state. The summary is the network’s short-term memory.”</p>
+<p>“Where are the weights and biases?” asked Sisyphus.</p>
+<p id="ix526">“As shown in the diagram, an input node is connected to the hidden node above it by the weight w1. That hidden node is connected to the hidden node at the next time step by the weight w2 and to the output node above it by the weight w3. Each hidden node has a bias, and so does every output node.”</p>
+<p>“I notice that the weights w1, w2 and w3 are the same throughout the network.”</p>
+<p>“You’re right, Sisyphus. The same weights are reused at every step. The network learns one rule for ‘how to update memory’ and applies it repeatedly.”</p>
+<p id="ix529">“What’s the loss function in an RNN?”</p>
+<p id="ix530">“Depends. In language modeling, it’s cross entropy. In time-series forecasting, it’s mean squared error.”</p>
+<p>“Give me an example of what an RNN will output in language modeling.”</p>
+<p>“Take, for example, this incomplete sentence: ‘I like eating spicy’. An RNN will predict ‘food’ at the end of the sentence.”</p>
+<p>“Can it predict more than one word?”</p>
+<p>“Yes, but one word at a time, in a sequence.”</p>
+<p>“What are the applications of RNNs?”</p>
+<p id="ix536">“Text and chat, language translation, speech recognition, time-series forecasting, and music generation.”</p>
+<p>“Are there any shortcomings?”</p>
+<p id="ix538">“Yes, memory fades in RNNs. An RNN reads data step by step — a word, a sound, a data point — and carries a running summary in the hidden state forward to the next step. That summary gets overwritten so often that distant information quietly fades away. Training makes it worse. The learning signal shrinks as it travels back through time, so the network struggles to learn from the distant past. That’s called the vanishing gradient problem.”</p>
+<p>“How do you fix this problem?”</p>
+<p id="ix540">“There is an upgrade called LSTM, short for Long Short-Term Memory. It uses tiny internal ‘gates’ to keep, update, or throw away information.”</p>
+<p>“I see. It’s like a smart filing system for memory. Tell me how it works.”  </p>
+<p id="ix542">“An LSTM adds a cell state, a conveyor belt that runs alongside the hidden state and carries information through the whole sequence. Information rides on the conveyor belt for a long time with only small edits. Here’s a picture of an LSTM.”</p>
+<figure><img src="../figures/file17.jpg" width="1500" height="884" loading="lazy" alt="Drawing in sand of an LSTM: the cell state runs along the top like a conveyor belt, controlled by the forget, input and output gates." /></figure>
+<p id="ix544">“In this diagram, the cell state is the horizontal line that looks like a conveyor belt. The LSTM can remove or add information to the cell state through gates. There are three gates in an LSTM: the forget gate, the input gate, and the output gate. The forget gate looks at the new input and the previous hidden state and decides which old information in memory is irrelevant. The input gate decides which new information is worth keeping, and the output gate decides which part of memory should be revealed at this step.”</p>
+<p>“Give me an example that shows the contrast between an RNN and an LSTM.”</p>
+<p id="ix546">“Take this sentence: Sisyphus walked out of hell, ruled Corinth for many years, was condemned to push this rock forever, and met a man named Vikram, who said to him, ‘This is how an LSTM works, …’ What’s missing at the end?”</p>
+<p>“My name.”</p>
+<p>“An RNN will likely lose track of your name by the time it reaches the end.”</p>
+<p>“You’re telling me an LSTM won’t.”</p>
+<p id="ix550">“The input gate in an LSTM stores your name in memory. The forget gate makes sure it’s kept and throws away irrelevant information, and the output gate reads it out at the end.”</p>
+<p>“On my way here,” Vikram concluded, “I heard this poem in Persia.”</p>
+<p class="verse"><em>Yea, the first Morning of Creation wrote<br />
+What the Last Dawn of Reckoning shall read.</em></p>
+<p class="verse by" id="ix553">— Omar Khayyam, <em>Rubáiyát</em>, trans. Edward FitzGerald</p>
+</section></main><section class="appendix"><div class="prose"><section id="chapter-7-appendix-rnn-and-lstm" class="level1">
+<h2>Chapter 7 Appendix: RNN and LSTM</h2>
+<h3>Key Concepts</h3>
+<p id="ix923"><strong>Recurrent neural network (RNN):</strong> a network that reads a sequence one step at a time and remembers what came before.</p>
+<p id="ix924"><strong>Hidden state:</strong> a running summary of the past. It is the network’s short-term memory.</p>
+<p id="ix925"><strong>Vanishing gradient:</strong> the learning signal shrinks as it travels back through time, so an RNN struggles to learn from the distant past.</p>
+<p id="ix926"><strong>Long Short-Term Memory (LSTM):</strong> an RNN with a cell state, a conveyor belt that carries information through the whole sequence.</p>
+<p id="ix927"><strong>Gates:</strong> the forget, input, and output gates decide what to throw away, what to store, and what to reveal.</p>
+<h3>Key Formulas</h3>
+<p id="ix929"><strong>1. Hidden state.</strong> Here <em>x</em> is the input, <em>h</em> is the hidden state, <em>b</em> is the bias, and <em>t</em> is the time step. The function tanh keeps the result between −1 and 1.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_{t} = \tanh\left( w_{1}x_{t} + w_{2}h_{t - 1} + b \right)</annotation></semantics></math></p>
+<p><strong>2. Output.</strong> The output node has its own bias, <em>c</em>.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>h</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">y_{t} = w_{3}h_{t} + c</annotation></semantics></math></p>
+<p id="ix933"><strong>3. Cell state of an LSTM.</strong> The forget gate <em>f</em> and the input gate <em>i</em> are numbers between 0 and 1.</p>
+<p class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">new cell state</mtext><mo>=</mo><mi>f</mi><mo>×</mo><mtext mathvariant="normal">old cell state</mtext><mo>+</mo><mi>i</mi><mo>×</mo><mtext mathvariant="normal">new information</mtext></mrow><annotation encoding="application/x-tex">\text{new\ cell\ state} = f \times \text{old\ cell\ state} + i \times \text{new\ information}</annotation></semantics></math></p>
+<p>If <em>f</em> is 1 and <em>i</em> is 0, the memory rides along unchanged.</p>
+<h3>Exercise: Who Remembers the Name?</h3>
+<p>This exercise is a web page. There is nothing to install and no code to write. Go to:</p>
+<p><a class="btn" href="../chapter7/index.html">Open the exercise</a></p>
+<p>1. Choose a hero, and move the slider to make the story longer.</p>
+<p>2. See which network remembers the hero’s name.</p>
+<p>3. Click Test both networks.</p>
+<p>Here the LSTM remembers Sisyphus, and the RNN does not:</p>
+<figure><img src="../figures/file25.jpg" width="1500" height="1426" loading="lazy" alt="The web page: a story about Sisyphus, the name each network gives at the end, and a chart. The LSTM remembers the name at every length, and the RNN soon forgets it." /></figure>
+<h3>Questions</h3>
+<p>1. Start with no phrases and add one at a time. When does the RNN first forget the hero?</p>
+<p>2. Some phrases mention another name. Does the LSTM confuse it with the hero?</p>
+<p>3. With 12 phrases, the RNN gets about 1 name in 8 right. Why is that no better than guessing?</p>
+<p>4. Which gate keeps the hero’s name safe while the story goes on?</p>
+<h3>Further Reading</h3>
+<p>Christopher Olah, “Understanding LSTM Networks,” 2015. A blog post that explains the conveyor belt and the gates with clear diagrams.</p>
+</section></div></section><nav class="turn" aria-label="Previous and next"><a class="previous" href="chapter-6.html"><img class="art" src="../art/chapter-6-small.jpg" width="2400" height="1140" style="object-position:50% 50%" alt="" loading="lazy"><span>Previous</span><strong>Chapter 6: CNN and YOLO</strong></a><a class="next" href="chapter-8.html"><img class="art" src="../art/chapter-8-small.jpg" width="2400" height="1140" style="object-position:52% 50%" alt="" loading="lazy"><span>Next</span><strong>Chapter 8: Transformers</strong></a></nav>
+<footer><p><strong>Shunya.AI: King Vikram and Sisyphus</strong><br>© 2026 Rajiv K. Kalia</p><p><a href="../read/good-reads.html">Good Reads</a> <a href="../read/index.html">Index</a> <a href="../index.html#download">Download</a></p></footer>
+<script>{const m=document.getElementById('menu');document.addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('nav a'))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')m.open=false})}</script>
+</body>
+</html>
